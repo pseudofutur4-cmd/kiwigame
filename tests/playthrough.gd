@@ -1,6 +1,7 @@
 extends Node
 ## Plays the game with simulated input. Run:
 ## godot --headless --fixed-fps 60 --path . res://tests/playthrough.tscn
+## Add "-- run" to run one part (moves, retries, dangers, run, rooms1, rooms2).
 
 var world: World
 var kiwi: Kiwi
@@ -10,9 +11,15 @@ var failures := 0
 func _ready() -> void:
 	# Run before the kiwi, so it sees this frame's input.
 	process_physics_priority = -10
-	await _mechanics()
-	await _leap_retry()
-	await _full_run()
+	var parts := {
+		"moves": _mechanics, "retries": _leap_retry, "dangers": _moves_and_dangers,
+		"run": _full_run, "rooms1": _deep_rooms.bind(1), "rooms2": _deep_rooms.bind(2),
+	}
+	# Parts are independent, so they can run side by side in separate processes.
+	var chosen := OS.get_cmdline_user_args()
+	for part: String in parts:
+		if chosen.is_empty() or part in chosen:
+			await parts[part].call()
 	print("RESULT: ", "PASS" if failures == 0 else "%d FAILED" % failures)
 	get_tree().quit(mini(failures, 1))
 
@@ -39,7 +46,7 @@ func _frames(count: int) -> void:
 
 
 func _release() -> void:
-	for action: String in ["move_left", "move_right", "jump", "brake", "dash", "retry"]:
+	for action: String in ["move_left", "move_right", "jump", "brake", "dash", "dive", "retry"]:
 		Input.action_release(action)
 
 
@@ -83,7 +90,7 @@ func _mechanics() -> void:
 	await _new_world()
 	var full := await _jump_height(60)
 	var short := await _jump_height(2)
-	_check(full > 48 and full < 56, "full jump is about 52 px (%.1f)" % full)
+	_check(full > 50 and full < 58, "full jump is about 55 px (%.1f)" % full)
 	_check(short < full * 0.5, "tapped jump is shorter (%.1f)" % short)
 
 	# Coyote time: walk off the step, then jump just after leaving it.
@@ -131,6 +138,65 @@ func _mechanics() -> void:
 	_release()
 
 
+func _moves_and_dangers() -> void:
+	await _new_world()
+	world.has_leapt = true
+	# Brake is still locked here, so this is a plain fall.
+	var normal := await _fall_speed_with("brake")
+	_check(await _fall_speed_with("dive") > normal + 40, "dive is faster than falling")
+
+	# Falling against the stone with feet just under its top.
+	kiwi.respawn(Vector2(352, 2150))
+	while kiwi.position.y + Kiwi.HALF_HEIGHT < 2179:
+		await _frames(1)
+	kiwi.velocity.x = 150
+	Input.action_press("move_right")
+	await _frames(25)
+	_release()
+	await _frames(5)
+	_check(world.retries == 0 and kiwi.is_on_floor() and kiwi.position.x > 353,
+			"a barely missed ledge is climbed")
+
+	# Rise into the edge of floor 9's lip: 4 px of overlap should slide past.
+	await _place(562, 3545 + 24 + 40)
+	kiwi.velocity.y = -280
+	await _frames(12)
+	_check(kiwi.position.y < 3569, "a clipped corner is slipped past")
+
+	kiwi.unlock(Kiwi.Ability.DASH)
+	await _place(430, 5590)
+	await _frames(22)
+	_check(world.retries == 0, "standing beside fire is safe")
+	await _place(420, 5590)
+	kiwi.facing = 1.0
+	await _tap("dash")
+	await _frames(12)
+	_check(world.retries == 0 and kiwi.position.x > 486, "a dash passes through fire")
+	await _place(440, 5620)
+	Input.action_press("move_right")
+	await _frames(40)
+	_check(world.retries == 1, "walking into fire hurts")
+	_release()
+	await _frames(40)
+
+	await _place(340, 2216)
+	kiwi.facing = 1.0
+	await _tap("dash")
+	await _frames(20)
+	_check(world.retries == 2, "a dash does not beat thorns")
+	await _frames(40)
+
+	var ledge: Crumble = world.get_node("Terrain/Crumbling/Crumble")
+	await _place(360, 5170)
+	await _frames(15)
+	_check(ledge.is_solid() and kiwi.is_on_floor(), "crumbling ledge holds briefly")
+	await _frames(30)
+	_check(not ledge.is_solid(), "crumbling ledge gives way")
+	world.retry()
+	await _frames(20)
+	_check(ledge.is_solid(), "retry restores ledges")
+
+
 func _leap_retry() -> void:
 	await _new_world()
 	await _tap("retry")
@@ -155,13 +221,13 @@ func _leap_retry() -> void:
 	await _new_world()
 	world.has_leapt = true
 	await _place(520, 2880)
-	await _leg("", Vector2(230, 2864), {jump = 401, expect_miss = true})
+	await _leg("", Vector2(230, 2864), {jump = 411, expect_miss = true})
 	_check(kiwi.position.y > 2864, "brake lesson cannot be skipped")
 	await _needs("brake drop needs the brake", Vector2(200, 2864), Vector2(350, 3110),
 			{via = [Vector2(110, 2869)]})
 	kiwi.unlock(Kiwi.Ability.BRAKE)
-	await _needs("dash jump needs the dash", Vector2(200, 3590), Vector2(515, 3560),
-			{jump = 293, brake = true})
+	await _needs("dash jump needs the dash", Vector2(200, 3590), Vector2(515, 3545),
+			{jump = 283, brake = true})
 	await _needs("big gap needs more than the brake", Vector2(60, 4040), Vector2(470, 4040),
 			{jump = 173, brake = true})
 	kiwi.unlock(Kiwi.Ability.DASH)
@@ -178,7 +244,8 @@ func _needs(what: String, from: Vector2, to: Vector2, opt: Dictionary) -> void:
 
 
 ## Steers to `to` (feet position). Options: via (points to pass first), jump
-## (x to jump at), brake (hold it, below brake_y if given), dash (dash once below this y), expect_miss.
+## (x to jump at), brake (hold it, below brake_y if given), dash (dash once below this y),
+## dash_again (dash again left of this x), expect_miss, quiet.
 func _leg(label: String, to: Vector2, opt := {}) -> bool:
 	var via: Array = opt.get("via", []).duplicate()
 	var jumped := not opt.has("jump")
@@ -205,6 +272,10 @@ func _leg(label: String, to: Vector2, opt := {}) -> bool:
 				and kiwi.velocity.y >= 0 and feet.y > opt.dash):
 			dashed = true
 			Input.action_press("dash")
+		elif dashed and feet.x < opt.get("dash_again", -INF) and kiwi.dash_ready:
+			# Once only: pressing again every frame never counts as a new press.
+			opt.erase("dash_again")
+			Input.action_press("dash")
 		await _frames(1)
 		if world.retries > retries:
 			break
@@ -213,9 +284,10 @@ func _leg(label: String, to: Vector2, opt := {}) -> bool:
 				and absf(kiwi.position.x - to.x) < 8):
 			_release()
 			await _frames(8)
-			_check(true, label)
+			if not opt.get("quiet", false):
+				_check(true, label)
 			return true
-		if opt.get("expect_miss", false) and i > 150:
+		if opt.get("expect_miss", false) and i > 150 + 250 * int(opt.get("quiet", false)):
 			break
 	_release()
 	if not opt.get("expect_miss", false):
@@ -256,7 +328,7 @@ func _full_run() -> void:
 	await _leg("nest and feather", Vector2(120, 2650))
 	_check(kiwi.has(Kiwi.Ability.BRAKE), "brake unlocked")
 	await _leg("floor 6", Vector2(560, 2880), {via = [Vector2(470, 2655)]})
-	await _leg("brake jump", Vector2(230, 2864), {jump = 401, brake = true})
+	await _leg("brake jump", Vector2(230, 2864), {jump = 411, brake = true})
 	await _leg("brake drop", Vector2(350, 3110), {via = [Vector2(110, 2869)], brake = true, brake_y = 2910})
 	await _leg("floor 8", Vector2(570, 3340), {via = [Vector2(420, 3115)]})
 	await _leg("brake over thorns 1", Vector2(330, 3340), {jump = 496, brake = true})
@@ -264,12 +336,78 @@ func _full_run() -> void:
 	await _leg("floor 9", Vector2(50, 3590), {via = [Vector2(80, 3345)]})
 	await _leg("dash feather", Vector2(200, 3590))
 	_check(kiwi.has(Kiwi.Ability.DASH), "dash unlocked")
-	await _leg("dash jump", Vector2(515, 3560), {jump = 293, dash = 0})
-	await _leg("dash drop", Vector2(270, 3800), {via = [Vector2(600, 3565)], brake = true, dash = 3670})
+	await _leg("dash jump", Vector2(515, 3545), {jump = 283, dash = 0})
+	await _leg("dash drop", Vector2(270, 3800), {via = [Vector2(600, 3550)], brake = true, dash = 3690})
 	await _leg("floor 11", Vector2(60, 4040), {via = [Vector2(170, 3805)]})
 	await _leg("the big gap", Vector2(470, 4040), {jump = 173, brake = true, dash = 0})
 	_check(world.retries == 0, "no retries so far")
 	await _leg("the long fall", Vector2(320, 4940),
 			{via = [Vector2(560, 4045), Vector2(480, 4262), Vector2(350, 4482), Vector2(480, 4702)]})
+	await _leg("tired ground", Vector2(600, 5170), {via = [Vector2(560, 4945)]})
 	_check(world.retries == 0, "whole route finished without a retry")
 	_check(world.tracks.prints.size() == prints, "no tracks after the leap")
+
+
+## Rooms with moving dangers. Each is tried from its nest at several moments,
+## so the count is a rough difficulty reading. At least two must succeed.
+func _deep_rooms(part: int) -> void:
+	await _new_world()
+	world.has_leapt = true
+	kiwi.unlock(Kiwi.Ability.BRAKE)
+	kiwi.unlock(Kiwi.Ability.DASH)
+	if part == 1:
+		await _upper_rooms()
+	else:
+		await _lower_rooms()
+
+
+func _upper_rooms() -> void:
+	await _room("crumble run", "CrumbleRun", [
+		[Vector2(360, 5170), {jump = 422}], [Vector2(260, 5170), {jump = 336}],
+		[Vector2(160, 5170), {jump = 236}], [Vector2(60, 5390), {via = [Vector2(105, 5175)]}]])
+	await _room("crumble back", "CrumbleBack", [
+		[Vector2(225, 5390), {jump = 104}], [Vector2(375, 5390), {jump = 244}],
+		[Vector2(530, 5390), {jump = 394}], [Vector2(600, 5620), {via = [Vector2(600, 5395)]}]])
+	await _room("first flame", "FirstFlame", [
+		[Vector2(425, 5620), {jump = 575, dash = 0}], [Vector2(240, 5620), {jump = 416, dash = 0}],
+		[Vector2(60, 5850), {via = [Vector2(180, 5625)]}]])
+	await _room("jets", "Jets", [
+		[Vector2(260, 5850), {jump = 134}], [Vector2(430, 5850), {jump = 294}],
+		[Vector2(605, 6080), {via = [Vector2(590, 5855)]}]])
+
+
+func _lower_rooms() -> void:
+	await _room("motes", "Motes", [
+		[Vector2(130, 6080), {jump = 566, brake = true, dash = 0, dash_again = 300}],
+		[Vector2(40, 6310), {via = [Vector2(50, 6085)]}]])
+	await _room("cinders", "Cinders", [
+		[Vector2(75, 6310), {wait = 50}], [Vector2(175, 6310), {wait = 50}],
+		[Vector2(290, 6310), {jump = 180, wait = 50}], [Vector2(455, 6310), {jump = 380, wait = 50}],
+		[Vector2(525, 6310), {}]])
+	await _room("the plunge", "Plunge", [
+		[Vector2(320, 7520), {brake = false, via = [Vector2(590, 6315), Vector2(430, 6562),
+			Vector2(230, 6802), Vector2(350, 7042), Vector2(150, 7282)]}]])
+
+
+func _room(label: String, nest: String, legs: Array) -> void:
+	var checkpoint: Checkpoint = world.get_node("Checkpoints/" + nest)
+	var wins := 0
+	const TRIES := 12
+	for attempt in TRIES:
+		_release()
+		world._spawn = checkpoint.global_position
+		world.retry()
+		await _frames(40 + attempt * 11)
+		var won := true
+		for leg: Array in legs:
+			var opt: Dictionary = leg[1].duplicate()
+			opt.expect_miss = true
+			opt.quiet = true
+			if not await _leg(label, leg[0], opt):
+				if attempt < 3:
+					print("      %s try %d stopped at %s" % [label, attempt, kiwi.position])
+				won = false
+				break
+			await _frames(opt.get("wait", 0))
+		wins += int(won)
+	_check(wins >= 2, "%s: %d of %d simple attempts succeed" % [label, wins, TRIES])

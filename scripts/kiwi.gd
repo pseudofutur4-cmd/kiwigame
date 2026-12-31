@@ -24,11 +24,20 @@ const HALF_HEIGHT := 7.0
 @export var jump_cut := 0.45
 @export var coyote_time := 0.1
 @export var jump_buffer := 0.12
+## Gravity is lighter near the top of a held jump, for finer aim.
+@export var apex_speed := 40.0
+@export var apex_gravity := 0.5
+## How far a jump may slide sideways to clear a corner overhead.
+@export var corner_nudge := 5
+## A ledge missed by this much is climbed.
+@export var climb_height := 10
 
 @export_group("Air, shallow to deep")
-@export var air_speed := Vector2(130, 180)
-@export var air_accel := Vector2(650, 1200)
-@export var max_fall := Vector2(360, 300)
+@export var air_speed := Vector2(130, 213)
+@export var air_accel := Vector2(650, 1567)
+@export var max_fall := Vector2(360, 260)
+## Fall speed multiplier while diving.
+@export var dive := 1.5
 
 @export_group("Brake")
 @export var brake_time := 0.7
@@ -38,6 +47,9 @@ const HALF_HEIGHT := 7.0
 @export_group("Dash")
 @export var dash_speed := 420.0
 @export var dash_time := 0.2
+## Fire stays harmless for this long after a dash.
+@export var dodge_grace := 0.05
+@export var respawn_grace := 0.3
 
 ## 0 near the surface, 1 at the bottom. The world sets this from depth.
 var flight := 0.0
@@ -52,6 +64,8 @@ var _buffer := 0.0
 var _dashing := 0.0
 var _jumping := false
 var _stride := 0.0
+var _untouchable := 0.0
+var _air_time := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -61,16 +75,20 @@ func _physics_process(delta: float) -> void:
 
 	_coyote -= delta
 	_buffer -= delta
+	_untouchable -= delta
+	_air_time += delta
 	if is_on_floor():
+		_air_time = 0.0
 		_coyote = coyote_time
 		_jumping = false
-		_refresh_air_moves()
+		refresh_air_moves()
 	if Input.is_action_just_pressed("jump"):
 		_buffer = jump_buffer
 
 	if _wants_dash():
 		dash_ready = false
 		_dashing = dash_time
+		_untouchable = dash_time + dodge_grace
 		_coyote = 0.0
 		_jumping = false
 
@@ -84,12 +102,22 @@ func _physics_process(delta: float) -> void:
 		else:
 			braking = _fall(delta)
 
+	_slip_past_corner(delta)
 	var x_before := position.x
 	move_and_slide()
-	if is_on_wall():
+	if is_on_wall() and not _climb_ledge(axis):
 		_dashing = 0.0
 	_update_state(braking)
-	_leave_steps(absf(position.x - x_before))
+	_touch_floor(absf(position.x - x_before))
+
+
+## True while dashing. Fire respects this; thorns do not.
+func is_untouchable() -> bool:
+	return _untouchable > 0.0
+
+
+func needs_refresh() -> bool:
+	return not dash_ready or brake_left < brake_time
 
 
 func has(ability: Ability) -> bool:
@@ -100,7 +128,7 @@ func unlock(ability: Ability) -> void:
 	if has(ability):
 		return
 	abilities[ability] = true
-	_refresh_air_moves()
+	refresh_air_moves()
 	unlocked.emit(ability)
 
 
@@ -112,12 +140,13 @@ func respawn(at: Vector2) -> void:
 	_coyote = 0.0
 	_buffer = 0.0
 	_dashing = 0.0
+	_untouchable = respawn_grace
 	_jumping = false
-	_refresh_air_moves()
+	refresh_air_moves()
 	reset_physics_interpolation()
 
 
-func _refresh_air_moves() -> void:
+func refresh_air_moves() -> void:
 	brake_left = brake_time
 	dash_ready = true
 
@@ -169,7 +198,50 @@ func _fall(delta: float) -> bool:
 		velocity.y = move_toward(velocity.y, brake_fall_speed, rate * delta)
 		return true
 	var gravity := rise_gravity if velocity.y < 0.0 else fall_gravity
-	velocity.y = minf(velocity.y + gravity * delta, _by_depth(max_fall))
+	if _jumping and absf(velocity.y) < apex_speed:
+		gravity *= apex_gravity
+	var limit := _by_depth(max_fall)
+	if velocity.y > 0.0 and Input.is_action_pressed("dive"):
+		gravity *= dive
+		limit *= dive
+	# After a dive, ease back to normal speed instead of snapping.
+	if velocity.y > limit:
+		velocity.y = move_toward(velocity.y, limit, gravity * delta)
+	else:
+		velocity.y = minf(velocity.y + gravity * delta, limit)
+	return false
+
+
+## Shifts a rising kiwi sideways when it would only clip a corner.
+func _slip_past_corner(delta: float) -> void:
+	var motion := Vector2(0.0, velocity.y * delta)
+	if velocity.y >= 0.0 or not test_move(global_transform, motion):
+		return
+	for i in range(1, corner_nudge + 1):
+		for side: float in [facing, -facing]:
+			var shift := Vector2(i * side, 0.0)
+			if (not test_move(global_transform, shift)
+					and not test_move(global_transform.translated(shift), motion)):
+				position += shift
+				return
+
+
+## Pulls the kiwi onto a ledge it barely missed.
+func _climb_ledge(axis: float) -> bool:
+	var into := -signf(get_wall_normal().x)
+	var pushing := into == facing if _dashing > 0.0 else into == signf(axis)
+	# The short wait lets the kiwi step off a ledge and steer back under it.
+	if not pushing or is_on_floor() or velocity.y < 0.0 or _air_time < 0.2:
+		return false
+	for lift in range(1, climb_height + 1):
+		var up := Vector2(0.0, -lift)
+		if test_move(global_transform, up):
+			return false
+		if not test_move(global_transform.translated(up), Vector2(into * 3.0, 0.0)):
+			position += Vector2(into * 3.0, -lift)
+			velocity = Vector2(into * run_speed, 0.0)
+			_dashing = 0.0
+			return true
 	return false
 
 
@@ -188,15 +260,17 @@ func _update_state(braking: bool) -> void:
 		state = State.RISE if velocity.y < 0.0 else State.FALL
 
 
-func _leave_steps(distance: float) -> void:
+func _touch_floor(distance: float) -> void:
 	if not is_on_floor():
 		return
 	_stride += distance
-	if _stride < 9.0:
-		return
-	_stride = 0.0
 	for i in get_slide_collision_count():
 		var hit := get_slide_collision(i)
 		if hit.get_normal().y < -0.7:
-			stepped.emit(global_position + Vector2(0, HALF_HEIGHT), hit.get_collider())
+			var floor_body := hit.get_collider()
+			if floor_body is Crumble:
+				floor_body.crumble()
+			if _stride >= 9.0:
+				_stride = 0.0
+				stepped.emit(global_position + Vector2(0, HALF_HEIGHT), floor_body)
 			return

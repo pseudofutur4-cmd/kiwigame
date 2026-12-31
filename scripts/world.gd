@@ -8,7 +8,7 @@ const FADE_IN := 0.18
 ## Below this height the kiwi has left the cliff for good.
 @export var leap_y := 120.0
 @export var flight_top := 2000.0
-@export var flight_bottom := 5000.0
+@export var flight_bottom := 7000.0
 ## Mist thickens from x to y, then clears from z to w.
 @export var mist := Vector4(350, 700, 1050, 1400)
 @export var first_landing: Checkpoint
@@ -68,6 +68,8 @@ func retry() -> void:
 
 func _return_to_checkpoint() -> void:
 	kiwi.respawn(_spawn)
+	# Every try meets the same room with the same timing.
+	get_tree().call_group("resets", "reset")
 	camera.snap()
 	kiwi.set_physics_process(true)
 	_retrying = false

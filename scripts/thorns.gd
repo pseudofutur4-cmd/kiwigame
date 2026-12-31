@@ -1,7 +1,7 @@
 @tool
 class_name Thorns
 extends Area2D
-## Hazard strip. Its origin is the top-left corner.
+## Hazard strip. Always hurts, even mid-dash. Its origin is the top-left corner.
 
 const SPIKE := 10.0
 const INSET := Vector2(3, 4)
@@ -41,4 +41,4 @@ func _draw() -> void:
 	for i in count:
 		draw_colored_polygon(
 			[Vector2(i * w, size.y), Vector2((i + 0.5) * w, 0), Vector2((i + 1) * w, size.y)],
-			Color("e2603f"))
+			Color("e0486a"))

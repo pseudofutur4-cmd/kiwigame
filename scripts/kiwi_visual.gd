@@ -30,8 +30,9 @@ func _draw() -> void:
 	var swing := sin(_time * 22.0) * 3.0 if kiwi.state == Kiwi.State.RUN else 0.0
 	draw_line(Vector2(-1, 3), Vector2(-1 + swing, 7), BEAK, 1.5)
 	draw_line(Vector2(2, 3), Vector2(2 - swing, 7), BEAK, 1.5)
-	draw_circle(Vector2(-1, 0), 6.0, BODY)
-	draw_circle(Vector2(4, -4), 3.5, BODY)
+	var body := BODY.lerp(Color.WHITE, 0.7) if kiwi.state == Kiwi.State.DASH else BODY
+	draw_circle(Vector2(-1, 0), 6.0, body)
+	draw_circle(Vector2(4, -4), 3.5, body)
 	draw_line(Vector2(7, -4), Vector2(13, -2), BEAK, 1.5)
 	draw_circle(Vector2(5, -5), 1.0, EYE)
 	match kiwi.state:

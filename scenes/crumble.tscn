@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/crumble.gd" id="1_1bugf"]
+
+[node name="Crumble" type="StaticBody2D" unique_id=877793538 groups=["resets"]]
+collision_mask = 0
+script = ExtResource("1_1bugf")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=918765057]

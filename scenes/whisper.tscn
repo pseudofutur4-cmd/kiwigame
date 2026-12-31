@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/whisper.gd" id="1_u7sqk"]
 
-[node name="Whisper" type="Label" unique_id=1264165835]
+[node name="Whisper" type="Label" unique_id=942327996]
 offset_right = 260.0
 offset_bottom = 23.0
 theme_override_font_sizes/font_size = 11

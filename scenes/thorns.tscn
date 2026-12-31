@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/thorns.gd" id="1_khm5u"]
 
-[node name="Thorns" type="Area2D" unique_id=873101845]
+[node name="Thorns" type="Area2D" unique_id=1203113604]
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("1_khm5u")
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=1598858637]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=944775073]

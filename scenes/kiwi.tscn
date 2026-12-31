@@ -6,12 +6,12 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yoh6g"]
 size = Vector2(12, 14)
 
-[node name="Kiwi" type="CharacterBody2D" unique_id=1969599130 groups=["kiwi"]]
+[node name="Kiwi" type="CharacterBody2D" unique_id=35356781 groups=["kiwi"]]
 collision_layer = 2
 script = ExtResource("1_jhrno")
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=675325590]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1904083790]
 shape = SubResource("RectangleShape2D_yoh6g")
 
-[node name="Visual" type="Node2D" parent="." unique_id=1060433990]
+[node name="Visual" type="Node2D" parent="." unique_id=1864392416]
 script = ExtResource("2_62fv8")

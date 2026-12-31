@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/block.gd" id="1_8r6n6"]
 
-[node name="Block" type="StaticBody2D" unique_id=944235794]
+[node name="Block" type="StaticBody2D" unique_id=1167358322]
 collision_mask = 0
 script = ExtResource("1_8r6n6")
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=822266627]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=688611710]

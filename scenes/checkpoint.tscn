@@ -5,11 +5,11 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ywqth"]
 size = Vector2(60, 60)
 
-[node name="Checkpoint" type="Area2D" unique_id=1095074479]
+[node name="Checkpoint" type="Area2D" unique_id=1014431370]
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("1_yyywg")
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=910564890]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=483459479]
 position = Vector2(0, -30)
 shape = SubResource("RectangleShape2D_ywqth")
