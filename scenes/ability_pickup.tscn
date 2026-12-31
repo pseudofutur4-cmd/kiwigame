@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ability_pickup.gd" id="1_5gang"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yv2bh"]
+size = Vector2(24, 80)
+
+[node name="AbilityPickup" type="Area2D" unique_id=1702036840]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_5gang")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=504747821]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_yv2bh")

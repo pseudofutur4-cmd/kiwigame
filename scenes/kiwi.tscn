@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/kiwi.gd" id="1_jhrno"]
+[ext_resource type="Script" path="res://scripts/kiwi_visual.gd" id="2_62fv8"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yoh6g"]
+size = Vector2(12, 14)
+
+[node name="Kiwi" type="CharacterBody2D" unique_id=1969599130 groups=["kiwi"]]
+collision_layer = 2
+script = ExtResource("1_jhrno")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=675325590]
+shape = SubResource("RectangleShape2D_yoh6g")
+
+[node name="Visual" type="Node2D" parent="." unique_id=1060433990]
+script = ExtResource("2_62fv8")

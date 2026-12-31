@@ -1,0 +1,8 @@
+# Godot cache
+.godot/
+
+# Engine downloads (too large for GitHub)
+Godot_v*
+
+# Exported builds
+build/
