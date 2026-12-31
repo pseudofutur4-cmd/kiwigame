@@ -1,17 +1,21 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/kiwi.gd" id="1_jhrno"]
-[ext_resource type="Script" path="res://scripts/kiwi_visual.gd" id="2_62fv8"]
+[ext_resource type="Script" path="res://scripts/kiwi.gd" id="1_62fv8"]
+[ext_resource type="Script" path="res://scripts/kiwi_visual.gd" id="2_yoh6g"]
+[ext_resource type="Script" path="res://scripts/kiwi_effects.gd" id="3_1fwpm"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_yoh6g"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0n8rj"]
 size = Vector2(12, 14)
 
-[node name="Kiwi" type="CharacterBody2D" unique_id=35356781 groups=["kiwi"]]
+[node name="Kiwi" type="CharacterBody2D" unique_id=1120731013 groups=["kiwi"]]
 collision_layer = 2
-script = ExtResource("1_jhrno")
+script = ExtResource("1_62fv8")
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=1904083790]
-shape = SubResource("RectangleShape2D_yoh6g")
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1806778456]
+shape = SubResource("RectangleShape2D_0n8rj")
 
-[node name="Visual" type="Node2D" parent="." unique_id=1864392416]
-script = ExtResource("2_62fv8")
+[node name="Visual" type="Node2D" parent="." unique_id=1529510758]
+script = ExtResource("2_yoh6g")
+
+[node name="Effects" type="Node2D" parent="." unique_id=815215445]
+script = ExtResource("3_1fwpm")

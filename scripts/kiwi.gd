@@ -1,13 +1,21 @@
 class_name Kiwi
 extends CharacterBody2D
-## Movement only. KiwiVisual reads `state`, `facing` and `velocity` to draw.
+## Movement only. Visuals read `state`, `facing` and `velocity`, and listen to
+## the signals below. Nothing here depends on how the kiwi looks.
 
 signal hurt
+signal jumped
+signal wall_jumped(away: float)
+signal dashed
+signal climbed
+## `speed` is the fall speed at impact.
+signal landed(speed: float)
+signal respawned
 signal unlocked(ability: Ability)
 signal stepped(at: Vector2, floor_body: Object)
 
-enum State { IDLE, RUN, RISE, FALL, BRAKE, DASH }
-enum Ability { BRAKE, DASH }
+enum State { IDLE, RUN, RISE, FALL, BRAKE, DASH, WALL }
+enum Ability { BRAKE, DASH, CLAWS }
 
 const HALF_HEIGHT := 7.0
 
@@ -47,9 +55,18 @@ const HALF_HEIGHT := 7.0
 @export_group("Dash")
 @export var dash_speed := 420.0
 @export var dash_time := 0.2
+@export var dash_buffer := 0.08
 ## Fire stays harmless for this long after a dash.
 @export var dodge_grace := 0.05
 @export var respawn_grace := 0.3
+
+@export_group("Claws")
+@export var slide_speed := 70.0
+@export var wall_jump := Vector2(180, -270)
+## Steering pauses this long, so a wall jump always leaves the wall.
+@export var wall_jump_lock := 0.15
+## A wall this close still counts.
+@export var wall_reach := 3.0
 
 ## 0 near the surface, 1 at the bottom. The world sets this from depth.
 var flight := 0.0
@@ -66,6 +83,10 @@ var _jumping := false
 var _stride := 0.0
 var _untouchable := 0.0
 var _air_time := 0.0
+var _dash_buffer := 0.0
+var _steer_lock := 0.0
+# The same wall cannot be used twice in a row, so one wall is no ladder.
+var _last_wall := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -77,7 +98,10 @@ func _physics_process(delta: float) -> void:
 	_buffer -= delta
 	_untouchable -= delta
 	_air_time += delta
+	_dash_buffer -= delta
+	_steer_lock -= delta
 	if is_on_floor():
+		_last_wall = 0.0
 		_air_time = 0.0
 		_coyote = coyote_time
 		_jumping = false
@@ -85,30 +109,53 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump"):
 		_buffer = jump_buffer
 
+	if Input.is_action_just_pressed("dash"):
+		_dash_buffer = dash_buffer
+
 	if _wants_dash():
 		dash_ready = false
+		_dash_buffer = 0.0
+		_steer_lock = 0.0
 		_dashing = dash_time
 		_untouchable = dash_time + dodge_grace
 		_coyote = 0.0
 		_jumping = false
+		dashed.emit()
 
 	var braking := false
+	var side := wall_side()
 	if _dashing > 0.0:
 		_dash(delta)
 	else:
 		_steer(axis, delta)
 		if _buffer > 0.0 and _coyote > 0.0:
 			_jump()
+		elif _buffer > 0.0 and side != 0.0 and side != _last_wall:
+			_jump_off_wall(side)
 		else:
 			braking = _fall(delta)
 
 	_slip_past_corner(delta)
 	var x_before := position.x
+	var fall_speed := velocity.y
+	var was_airborne := not is_on_floor()
 	move_and_slide()
+	if was_airborne and is_on_floor():
+		landed.emit(fall_speed)
 	if is_on_wall() and not _climb_ledge(axis):
 		_dashing = 0.0
 	_update_state(braking)
 	_touch_floor(absf(position.x - x_before))
+
+
+## Which side has a wall the claws can use: -1, 1, or 0 for none.
+func wall_side() -> float:
+	if not has(Ability.CLAWS) or is_on_floor():
+		return 0.0
+	for side: float in [facing, -facing]:
+		if test_move(global_transform, Vector2(side * wall_reach, 0.0)):
+			return side
+	return 0.0
 
 
 ## True while dashing. Fire respects this; thorns do not.
@@ -141,9 +188,13 @@ func respawn(at: Vector2) -> void:
 	_buffer = 0.0
 	_dashing = 0.0
 	_untouchable = respawn_grace
+	_dash_buffer = 0.0
+	_steer_lock = 0.0
+	_last_wall = 0.0
 	_jumping = false
 	refresh_air_moves()
 	reset_physics_interpolation()
+	respawned.emit()
 
 
 func refresh_air_moves() -> void:
@@ -152,7 +203,7 @@ func refresh_air_moves() -> void:
 
 
 func _wants_dash() -> bool:
-	return (Input.is_action_just_pressed("dash") and has(Ability.DASH)
+	return (_dash_buffer > 0.0 and has(Ability.DASH)
 			and dash_ready and _dashing <= 0.0 and not is_on_floor())
 
 
@@ -164,6 +215,8 @@ func _dash(delta: float) -> void:
 
 
 func _steer(axis: float, delta: float) -> void:
+	if _steer_lock > 0.0:
+		return
 	if is_on_floor():
 		var rate := ground_accel if axis != 0.0 else ground_friction
 		velocity.x = move_toward(velocity.x, axis * run_speed, rate * delta)
@@ -177,9 +230,20 @@ func _jump() -> void:
 	_buffer = 0.0
 	_coyote = 0.0
 	_jumping = true
+	jumped.emit()
 	# A buffered tap that was already released is still a short hop.
 	if not Input.is_action_pressed("jump"):
 		_cut_jump()
+
+
+func _jump_off_wall(side: float) -> void:
+	velocity = Vector2(-side * wall_jump.x, wall_jump.y)
+	facing = -side
+	_last_wall = side
+	_steer_lock = wall_jump_lock
+	_buffer = 0.0
+	_jumping = true
+	wall_jumped.emit(-side)
 
 
 func _cut_jump() -> void:
@@ -201,6 +265,10 @@ func _fall(delta: float) -> bool:
 	if _jumping and absf(velocity.y) < apex_speed:
 		gravity *= apex_gravity
 	var limit := _by_depth(max_fall)
+	if _is_sliding():
+		velocity.y = move_toward(velocity.y, slide_speed,
+				(fall_gravity if velocity.y < slide_speed else brake_decel) * delta)
+		return false
 	if velocity.y > 0.0 and Input.is_action_pressed("dive"):
 		gravity *= dive
 		limit *= dive
@@ -210,6 +278,13 @@ func _fall(delta: float) -> bool:
 	else:
 		velocity.y = minf(velocity.y + gravity * delta, limit)
 	return false
+
+
+## Leaning into a wall while falling slows the fall. Diving lets go.
+func _is_sliding() -> bool:
+	var axis := signf(Input.get_axis("move_left", "move_right"))
+	return (velocity.y > 0.0 and axis != 0.0 and wall_side() == axis
+			and not Input.is_action_pressed("dive"))
 
 
 ## Shifts a rising kiwi sideways when it would only clip a corner.
@@ -241,6 +316,7 @@ func _climb_ledge(axis: float) -> bool:
 			position += Vector2(into * 3.0, -lift)
 			velocity = Vector2(into * run_speed, 0.0)
 			_dashing = 0.0
+			climbed.emit()
 			return true
 	return false
 
@@ -256,6 +332,8 @@ func _update_state(braking: bool) -> void:
 		state = State.RUN if absf(velocity.x) > 5.0 else State.IDLE
 	elif braking:
 		state = State.BRAKE
+	elif _is_sliding():
+		state = State.WALL
 	else:
 		state = State.RISE if velocity.y < 0.0 else State.FALL
 

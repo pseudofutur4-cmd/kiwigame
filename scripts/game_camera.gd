@@ -9,6 +9,7 @@ const FALL_LOOK := 60.0
 @export var left_limit := -1240.0
 
 var _look := 0.0
+var _shake := 0.0
 
 
 func snap() -> void:
@@ -17,7 +18,14 @@ func snap() -> void:
 	reset_physics_interpolation()
 
 
+## Brief jolt of up to `strength` pixels.
+func shake(strength: float) -> void:
+	_shake = maxf(_shake, strength)
+
+
 func _physics_process(delta: float) -> void:
+	_shake = move_toward(_shake, 0.0, 25.0 * delta)
+	offset = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
 	var wanted := FALL_LOOK if kiwi.velocity.y > 200.0 else 0.0
 	_look = move_toward(_look, wanted * _depth(), 120.0 * delta)
 	var goal := _goal()

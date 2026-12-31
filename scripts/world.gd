@@ -32,6 +32,7 @@ func _ready() -> void:
 	_spawn = kiwi.global_position + Vector2(0, Kiwi.HALF_HEIGHT)
 	kiwi.hurt.connect(retry)
 	kiwi.stepped.connect(_on_stepped)
+	kiwi.landed.connect(_on_landed)
 	for checkpoint: Checkpoint in $Checkpoints.get_children():
 		checkpoint.reached.connect(_on_checkpoint_reached)
 	camera.snap()
@@ -58,6 +59,7 @@ func retry() -> void:
 	if _retrying:
 		return
 	_retrying = true
+	camera.shake(4.0)
 	retries += 1
 	# Deferred because hazards report from inside a physics callback.
 	kiwi.set_physics_process.call_deferred(false)
@@ -84,6 +86,12 @@ func _on_checkpoint_reached(checkpoint: Checkpoint) -> void:
 	_spawn = checkpoint.global_position
 	for other: Checkpoint in $Checkpoints.get_children():
 		other.active = other == checkpoint
+
+
+func _on_landed(speed: float) -> void:
+	# Only heavy landings, such as after a dive.
+	if speed > 340.0:
+		camera.shake(2.0)
 
 
 func _on_stepped(at: Vector2, floor_body: Object) -> void:
