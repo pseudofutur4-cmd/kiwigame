@@ -4,6 +4,11 @@ extends Area2D
 
 signal reached(checkpoint: Checkpoint)
 
+const HEIGHT := 60.0
+
+## Left and right ends of the floor that wakes this nest, relative to it.
+@export var span := Vector2(-30, 30)
+
 var active := false:
 	set(value):
 		active = value
@@ -11,6 +16,11 @@ var active := false:
 
 
 func _ready() -> void:
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(span.y - span.x, HEIGHT)
+	var shape: CollisionShape2D = $Shape
+	shape.shape = rect
+	shape.position = Vector2((span.x + span.y) / 2.0, -HEIGHT / 2.0)
 	body_entered.connect(func(_body: Node2D) -> void: reached.emit(self))
 
 

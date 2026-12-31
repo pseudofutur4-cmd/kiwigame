@@ -1,7 +1,7 @@
 extends Node
 ## Plays the game with simulated input. Run:
 ## godot --headless --fixed-fps 60 --path . res://tests/playthrough.tscn
-## Add "-- run" to run one part (moves, retries, dangers, run, rooms1, rooms2).
+## Add "-- run" to run one part (moves, retries, nests, dangers, run, rooms1, rooms2).
 
 var world: World
 var kiwi: Kiwi
@@ -12,7 +12,7 @@ func _ready() -> void:
 	# Run before the kiwi, so it sees this frame's input.
 	process_physics_priority = -10
 	var parts := {
-		"moves": _mechanics, "retries": _leap_retry, "dangers": _moves_and_dangers,
+		"moves": _mechanics, "retries": _leap_retry, "nests": _nests, "dangers": _moves_and_dangers,
 		"run": _full_run, "rooms1": _deep_rooms.bind(1), "rooms2": _deep_rooms.bind(2),
 	}
 	# Parts are independent, so they can run side by side in separate processes.
@@ -136,6 +136,33 @@ func _mechanics() -> void:
 	await _place(-850, 0)
 	_check(kiwi.dash_ready and kiwi.brake_left == kiwi.brake_time, "landing refreshes both")
 	_release()
+
+
+## Every nest must wake wherever the kiwi stands on its floor, and hold.
+func _nests() -> void:
+	for side in 2:
+		await _new_world()
+		world.has_leapt = true
+		var missed: Array[String] = []
+		for nest: Checkpoint in world.get_node("Checkpoints").get_children():
+			var at := nest.global_position
+			await _place(at.x + (nest.span.x + 8 if side == 0 else nest.span.y - 8), at.y)
+			var woke := nest.active
+			world.retry()
+			await _frames(30)
+			if not woke or absf(kiwi.position.x - at.x) > 2 or absf(kiwi.position.y + 7 - at.y) > 2:
+				missed.append(nest.name)
+		_check(missed.is_empty(), "nests wake from the %s of their floor %s"
+				% ["left" if side == 0 else "right", missed])
+	# Hints must stay readable for a kiwi standing at the nearest nest.
+	await _place(600, 5620)
+	await _frames(60)
+	var shown := 0
+	var top := world.camera.position.y - world.get_viewport_rect().size.y / 2.0
+	for hint: Whisper in world.get_node("Whispers").get_children():
+		if hint.modulate.a > 0.9 and hint.global_position.y > top + 4:
+			shown += 1
+	_check(shown == 2, "fire hint stays on screen after landing (%d lines)" % shown)
 
 
 func _moves_and_dangers() -> void:
@@ -337,6 +364,7 @@ func _full_run() -> void:
 	await _leg("dash feather", Vector2(200, 3590))
 	_check(kiwi.has(Kiwi.Ability.DASH), "dash unlocked")
 	await _leg("dash jump", Vector2(515, 3545), {jump = 283, dash = 0})
+	_check(world.get_node("Checkpoints/DashDrop").active, "nest after the dash gap wakes")
 	await _leg("dash drop", Vector2(270, 3800), {via = [Vector2(600, 3550)], brake = true, dash = 3690})
 	await _leg("floor 11", Vector2(60, 4040), {via = [Vector2(170, 3805)]})
 	await _leg("the big gap", Vector2(470, 4040), {jump = 173, brake = true, dash = 0})

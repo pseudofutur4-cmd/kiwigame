@@ -17,6 +17,7 @@ var has_leapt := false
 var retries := 0
 
 var _spawn := Vector2.ZERO
+var _reached := -1
 var _retrying := false
 
 @onready var kiwi: Kiwi = $Kiwi
@@ -76,9 +77,10 @@ func _return_to_checkpoint() -> void:
 
 
 func _on_checkpoint_reached(checkpoint: Checkpoint) -> void:
-	# Checkpoints only ever move deeper.
-	if _retrying or (has_leapt and checkpoint.global_position.y < _spawn.y):
+	# Nests are listed in route order, since the route sometimes climbs.
+	if _retrying or checkpoint.get_index() <= _reached:
 		return
+	_reached = checkpoint.get_index()
 	_spawn = checkpoint.global_position
 	for other: Checkpoint in $Checkpoints.get_children():
 		other.active = other == checkpoint
