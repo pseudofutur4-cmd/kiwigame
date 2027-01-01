@@ -2,7 +2,7 @@ extends Node
 ## Plays the game with simulated input. Run:
 ## godot --headless --fixed-fps 60 --path . res://tests/playthrough.tscn
 ## Add "-- run" to run one part (moves, retries, nests, dangers, run, rooms1, rooms2,
-## weight, sprites).
+## weight, sprites, art).
 
 var world: World
 var kiwi: Kiwi
@@ -15,7 +15,7 @@ func _ready() -> void:
 	var parts := {
 		"moves": _mechanics, "retries": _leap_retry, "nests": _nests, "dangers": _moves_and_dangers,
 		"run": _full_run, "rooms1": _deep_rooms.bind(1), "rooms2": _deep_rooms.bind(2),
-		"weight": _weight, "sprites": _sprites,
+		"weight": _weight, "sprites": _sprites, "art": _art,
 	}
 	# Parts are independent, so they can run side by side in separate processes.
 	var chosen := OS.get_cmdline_user_args()
@@ -470,6 +470,73 @@ func _sprites() -> void:
 	_release()
 	visual.use_frames(null)
 	_check(visual.sprite == null, "shapes return without art")
+
+
+## The delivered kiwi art: loaded by itself, standing on the ground, and
+## switching with movement.
+func _art() -> void:
+	await _new_world()
+	var visual: KiwiVisual = kiwi.get_node("Visual")
+	if visual.sprite == null:
+		print("      no kiwi art yet, skipped")
+		return
+	var frames := visual.sprite.sprite_frames
+	for title in frames.get_animation_names():
+		var lowest := 0
+		for i in frames.get_frame_count(title):
+			var used := frames.get_frame_texture(title, i).get_image().get_used_rect()
+			lowest = maxi(lowest, used.end.y)
+			_check(used.has_area(), "%s frame %d is drawn %s" % [title, i, used])
+		if title != &"fall":
+			_check(lowest == 32, "%s feet reach the ground line (%d)" % [title, lowest])
+	_check(visual.sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "art stays crisp")
+
+	kiwi.unlock(Kiwi.Ability.BRAKE)
+	kiwi.unlock(Kiwi.Ability.KICK)
+	await _place(-850, 0)
+	await _frames(40)
+	_shows(visual, &"idle", "standing")
+	var bottom := visual.sprite.to_global(Vector2(0, visual.sprite.offset.y + 16)).y
+	_check(absf(bottom) < 0.6, "frame bottom sits on the floor (%.2f)" % bottom)
+	Input.action_press("move_left")
+	await _frames(12)
+	_shows(visual, &"run", "running")
+	_check(visual.scale.x < 0, "art flips when running left")
+	_release()
+	await _frames(12)
+	_shows(visual, &"idle", "stopping")
+	Input.action_press("jump")
+	await _frames(8)
+	_shows(visual, _expected(frames, &"jump"), "rising")
+	while kiwi.velocity.y <= 0:
+		await _frames(1)
+	await _frames(3)
+	_shows(visual, &"fall", "falling")
+	_release()
+	while not kiwi.is_on_floor():
+		await _frames(1)
+	await _frames(3)
+	_shows(visual, &"idle", "landing")
+	await _place(320, 300)
+	await _frames(20)
+	Input.action_press("brake")
+	await _frames(6)
+	_shows(visual, _expected(frames, &"brake"), "braking")
+	_release()
+	await _tap("kick")
+	await _frames(2)
+	_shows(visual, _expected(frames, &"kick"), "kicking")
+
+
+func _shows(visual: KiwiVisual, title: StringName, when: String) -> void:
+	_check(visual.sprite.animation == title and visual.sprite.is_playing(),
+			"%s shows %s (got %s)" % [when, title, visual.sprite.animation])
+
+
+func _expected(frames: SpriteFrames, title: StringName) -> StringName:
+	while not frames.has_animation(title):
+		title = KiwiVisual.FALLBACK[title]
+	return title
 
 
 ## Rooms with moving dangers. Each is tried from its nest at several moments,
