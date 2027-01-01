@@ -153,11 +153,88 @@ func _nests() -> void:
 	await _place(530, 5390)
 	await _frames(60)
 	var shown := 0
-	var top := world.camera.position.y - world.get_viewport_rect().size.y / 2.0
+	var view := world.get_viewport_rect().size / world.camera.zoom
+	var top := world.camera.position.y - view.y / 2.0
 	for hint: Whisper in world.get_node("Whispers").get_children():
 		if hint.modulate.a > 0.9 and hint.global_position.y > top + 4:
 			shown += 1
 	_check(shown == 1, "fire hint stays on screen after landing (%d lines)" % shown)
+	# The same at every nest, in both directions. 4 px is the label's padding.
+	var cut: Array[String] = []
+	for nest: Checkpoint in world.get_node("Checkpoints").get_children():
+		await _place(nest.global_position.x, nest.global_position.y)
+		await _frames(150)
+		var seen := Rect2(world.camera.get_screen_center_position() - view / 2.0, view)
+		if not seen.grow(-10).has_point(kiwi.position):
+			cut.append("kiwi at " + nest.name)
+		for hint: Whisper in world.get_node("Whispers").get_children():
+			if hint.modulate.a < 0.9:
+				continue
+			var wide := hint.get_theme_font("font").get_string_size(hint.text,
+					HORIZONTAL_ALIGNMENT_LEFT, -1, hint.get_theme_font_size("font_size")).x
+			var words := Rect2(hint.global_position + Vector2((hint.size.x - wide) / 2.0, 4),
+					Vector2(wide, hint.size.y - 8))
+			if not seen.encloses(words):
+				cut.append("%s: %s" % [nest.name, hint.text])
+	_check(cut.is_empty(), "the kiwi and every hint fit the view at every nest %s" % [cut])
+	await _place(250, 1700)
+	await _frames(60)
+	var before := world.camera.position.y
+	Input.action_press("dive")
+	await _frames(60)
+	_check(world.camera.position.y + view.y / 2.0 > 1940 + 20, "holding dive on the ground shows the next floor")
+	_release()
+	await _frames(60)
+	_check(absf(world.camera.position.y - before) < 2, "and letting go looks back")
+	await _mouse_pan()
+
+
+func _point(at: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = (at + Vector2.ONE) / 2.0 * world.get_viewport_rect().size
+	world.get_viewport().push_input(motion, true)
+
+
+## The view follows the mouse, keeps the kiwi in sight, and comes back.
+func _mouse_pan() -> void:
+	var view := world.get_viewport_rect().size / world.camera.zoom
+	for spot: Vector2 in [Vector2(-600, 0), Vector2(-12, -80), Vector2(250, 1700), Vector2(20, 2180), Vector2(620, 7760)]:
+		await _place(spot.x, spot.y)
+		_point(Vector2.ZERO)
+		await _frames(90)
+		var rest := world.camera.position
+		var lost := false
+		var least := INF
+		for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN, Vector2.ONE, -Vector2.ONE, Vector2(1, -1), Vector2(-1, 1)]:
+			_point(way)
+			await _frames(60)
+			var moved := world.camera.position - rest
+			least = minf(least, moved.dot(way))
+			if not Rect2(world.camera.position - view / 2.0, view).grow(-15).has_point(kiwi.position):
+				lost = true
+		_check(not lost and least > -1.0, "mouse pan keeps the kiwi in view at %s" % spot)
+		_point(Vector2.ZERO)
+		await _frames(90)
+		_check(world.camera.position.distance_to(rest) < 1.0, "the view comes back at %s" % spot)
+	await _place(320, 1700)
+	await _frames(90)
+	var middle := world.camera.position
+	_point(Vector2.RIGHT)
+	await _frames(90)
+	_check(world.camera.position.x > middle.x + 60, "the mouse pans the view its way")
+	_point(Vector2.DOWN)
+	await _frames(90)
+	_check(world.camera.position.y > middle.y + 40, "and downwards")
+	_point(Vector2(0.1, 0.05))
+	await _frames(90)
+	_check(world.camera.position.distance_to(middle) < 1.0, "a mouse near the centre does nothing")
+	_point(Vector2.RIGHT)
+	await _frames(30)
+	var press := InputEventJoypadButton.new()
+	press.button_index = JOY_BUTTON_DPAD_UP
+	world.get_viewport().push_input(press, true)
+	await _frames(120)
+	_check(world.camera.position.distance_to(middle) < 1.0, "a controller takes the view back from the mouse")
 
 
 func _moves_and_dangers() -> void:

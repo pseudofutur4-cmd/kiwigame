@@ -48,5 +48,7 @@ Claude sets these when placing the scene.
 
 - The kiwi blends in slightly in front of the orange and red flowers on the cliff.
 - The cliff's stonework fades to plain blocks while still on screen during the leap.
-- Near the edge, the camera now looks up to 150 px ahead of the kiwi, so more of the valley shows.
+- The camera is zoomed in by 1.5, so it shows 480 x 270 world pixels instead of 720 x 405. Layers made for
+  720 x 405 still cover it, and only their middle shows.
+- Near the edge, the camera looks up to 100 px ahead of the kiwi, and the mouse can pan it up to 70 px more.
   The layers still cover the screen.

@@ -39,6 +39,7 @@ uses plain shapes, there is no sound, and **no person has judged how it feels ye
 - Key hints wait a moment, so players who already know never see them.
 - Hints moved off the trees and have a darker outline.
 - The camera looks further ahead near the edge, opening onto the valley.
+- The view is 50% closer everywhere. The mouse pans it a little, and holding dive while standing looks down.
 - "Leap." appears only if the player hesitates there.
 - Terrain and artwork were not changed.
 
@@ -81,7 +82,7 @@ All pass on the final code.
 
 | Test | Result |
 | --- | --- |
-| Movement, nests, dangers, rooms, weight, art | 152 checks |
+| Movement, nests, camera, dangers, rooms, weight, art | 169 checks |
 | Menus, saving, damaged saves, remapping, controller, mouse | 75 checks |
 | Random play from all 22 nests | 14 runs in all, 4 of them on near-final code. None got stuck or left the world |
 | Movement, route and weight at 30, 144 and 240 fps | Pass |

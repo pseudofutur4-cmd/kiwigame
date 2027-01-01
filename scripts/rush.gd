@@ -24,7 +24,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if strength <= 0.0:
 		return
-	var half := get_viewport_rect().size / 2.0 + CELL
+	var half := get_viewport_rect().size / camera.zoom / 2.0 + CELL
 	var centre := camera.get_screen_center_position()
 	var from := ((centre - half) / CELL).floor()
 	var to := ((centre + half) / CELL).ceil()
