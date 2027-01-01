@@ -1,0 +1,61 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://art/tutorial/tutorial.gd" id="1_view"]
+[ext_resource type="Texture2D" path="res://art/tutorial/dawn.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://art/tutorial/clouds.png" id="3_tex"]
+[ext_resource type="Texture2D" path="res://art/tutorial/ranges.png" id="4_tex"]
+[ext_resource type="Texture2D" path="res://art/tutorial/valley.png" id="5_tex"]
+[ext_resource type="Texture2D" path="res://art/tutorial/birds.png" id="6_tex"]
+[ext_resource type="Texture2D" path="res://art/tutorial/meadow.png" id="7_tex"]
+[ext_resource type="Texture2D" path="res://art/tutorial/clifftop.png" id="8_tex"]
+[ext_resource type="Texture2D" path="res://art/tutorial/breeze.png" id="9_tex"]
+
+[node name="TutorialVista" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_view")
+
+[node name="Dawn" type="Sprite2D" parent="."]
+position = Vector2(-1240, -277)
+z_index = -5
+texture = ExtResource("2_tex")
+centered = false
+
+[node name="Clouds" type="Sprite2D" parent="."]
+position = Vector2(-1272, -253)
+z_index = -5
+texture = ExtResource("3_tex")
+centered = false
+
+[node name="Ranges" type="Sprite2D" parent="."]
+position = Vector2(-1240, -250)
+z_index = -5
+texture = ExtResource("4_tex")
+centered = false
+
+[node name="Valley" type="Sprite2D" parent="."]
+position = Vector2(-1240, -249)
+z_index = -5
+texture = ExtResource("5_tex")
+centered = false
+
+[node name="Birds" type="Sprite2D" parent="."]
+position = Vector2(-470, -194)
+z_index = -5
+texture = ExtResource("6_tex")
+centered = false
+
+[node name="Meadow" type="Sprite2D" parent="."]
+position = Vector2(-1240, -400)
+texture = ExtResource("7_tex")
+centered = false
+
+[node name="Clifftop" type="Sprite2D" parent="."]
+position = Vector2(-1240, -400)
+texture = ExtResource("8_tex")
+centered = false
+
+[node name="Breeze" type="Sprite2D" parent="."]
+position = Vector2(-990, -145)
+visible = false
+texture = ExtResource("9_tex")
+centered = false
