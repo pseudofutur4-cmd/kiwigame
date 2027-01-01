@@ -4,6 +4,42 @@ extends Node2D
 
 var elapsed := 0.0
 
+const FORMATION := [Vector2(-55, 9), Vector2(-32, -12), Vector2(0, 0), Vector2(27, 16), Vector2(49, -5)]
+const ROWS := [2, 1, 0, 1, 2]
+const BEATS := [0.42, 0.51, 0.56, 0.47, 0.44]
+var flock: Array[Sprite2D] = []
+
+func _ready() -> void:
+    var lead: Sprite2D = $Birds
+    lead.hframes = 8
+    lead.vframes = 3
+    lead.centered = true
+    flock.append(lead)
+    for i in range(1, FORMATION.size()):
+        var bird := Sprite2D.new()
+        bird.texture = lead.texture
+        bird.z_index = lead.z_index
+        bird.hframes = 8
+        bird.vframes = 3
+        add_child(bird)
+        flock.append(bird)
+    _process(0.0)
+
+func _fly(top: Vector2, dx: float, dy: float) -> void:
+    # Wrap the flock together, outside the visible margins of the camera.
+    var x := fposmod(55.0 * elapsed - dx * 0.20 + 55.0, 930.0) - 105.0
+    var y := 65.0 + 0.21 * dy + 10.0 * sin(elapsed * 0.44)
+    for i in flock.size():
+        var t := elapsed + 0.31 * i
+        var cycle := fposmod(t / BEATS[i], 4.5)
+        var wing := int(fposmod(cycle, 1.0) * 8.0) if cycle < 3.0 else 1
+        var drift := Vector2(5 * sin(t * 0.87 + i), 5 * sin(t * 1.3 + i))
+        if cycle < 3.0:
+            drift.y += 1.1 * cos(TAU * cycle)
+        flock[i].frame = ROWS[i] * 8 + wing
+        flock[i].position = top + (Vector2(x, y) + FORMATION[i] + drift).round()
+
+
 func _process(delta: float) -> void:
     var camera := get_viewport().get_camera_2d()
     var center := camera.get_screen_center_position() if camera else Vector2.ZERO
@@ -21,7 +57,7 @@ func _process(delta: float) -> void:
     $Clouds.position = top + Vector2(-32 - dx * 0.215 + 31 * sin(elapsed * 0.105), -4 + dy * 0.18).round()
     $Ranges.position = top + Vector2(-dx * 0.28, -1 + dy * 0.23).round()
     $Valley.position = top + Vector2(-dx * 0.49, dy * 0.31).round()
-    $Birds.position = top + Vector2(770 - dx * 0.37 + 22 * sin(elapsed * 0.21), 55 + dy * 0.26 + 3 * sin(elapsed)).round()
+    _fly(top, dx, dy)
     # Two short gusts in a long cycle. No input, forces or physics nodes.
     var phase := fposmod(elapsed + 0.4, 13.0)
     var second := phase >= 7.6
