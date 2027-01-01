@@ -55,7 +55,7 @@ Claude sets these when placing the scene.
 
 ## Feather cursor
 
-Slipstream is in place at `art/cursor/`, unchanged. Nothing more is needed. If it is ever redrawn:
+Dawn is in place at `art/cursor/`, unchanged (it replaced Slipstream at the user's request). Nothing more is needed. If it is ever redrawn:
 
 - One transparent image, 48 x 32, pointing right, with the stem's end at (8, 16).
 - The feather and the cup must not touch, not even at a corner. Menus show the feather alone, so the game
