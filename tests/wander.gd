@@ -44,8 +44,17 @@ func _wander_from(nest: Checkpoint) -> void:
 	world.restore({"nest": String(nest.name), "weight": randi_range(0, 3), "pieces": [], "layout": 0, "abilities": known})
 	await _frames(30)
 	var deepest := y
+	var heading := 0
+	var keep := 0
 	for step in SECONDS * 6:
-		for action: String in ["move_left", "move_right", "jump", "brake", "kick", "dive"]:
+		# Hold a direction for a while, as people do, or nothing gets explored.
+		keep -= 1
+		if keep <= 0:
+			keep = randi_range(2, 14)
+			heading = [-1, 1, -1, 1, 0].pick_random()
+		_hold("move_left", heading < 0)
+		_hold("move_right", heading > 0)
+		for action: String in ["jump", "brake", "kick", "dive"]:
 			var odds: float = {"jump": 0.5, "kick": 0.15, "dive": 0.15}.get(action, 0.4)
 			if randf() < odds:
 				Input.action_press(action)
@@ -77,6 +86,13 @@ func _wander_from(nest: Checkpoint) -> void:
 		_fail("%s: a retry lost weight" % nest.name)
 	else:
 		print("ok    %s: down to %d, now at %s" % [nest.name, deepest, world.get_node("Checkpoints").get_child(world._reached).name])
+
+
+func _hold(action: String, down: bool) -> void:
+	if down:
+		Input.action_press(action)
+	else:
+		Input.action_release(action)
 
 
 func _fail(what: String) -> void:

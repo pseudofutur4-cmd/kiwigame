@@ -57,7 +57,9 @@ static func title(action: StringName) -> String:
 
 static func key_name(physical: Key) -> String:
 	# Names follow the player's layout, while positions stay the same.
-	var local := DisplayServer.keyboard_get_keycode_from_physical(physical)
+	var local := KEY_NONE
+	if DisplayServer.get_name() != "headless":
+		local = DisplayServer.keyboard_get_keycode_from_physical(physical)
 	return OS.get_keycode_string(local if local != KEY_NONE else physical)
 
 

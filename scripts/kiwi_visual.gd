@@ -51,6 +51,7 @@ func _ready() -> void:
 	kiwi.jumped.connect(func() -> void: _squeeze(Vector2(0.75, 1.3)))
 	kiwi.kicked.connect(func(_at: Vector2) -> void: _squeeze(Vector2(0.65, 1.45)))
 	kiwi.weight_changed.connect(queue_redraw)
+	kiwi.unlocked.connect(func(_ability: Kiwi.Ability) -> void: queue_redraw())
 	kiwi.climbed.connect(func() -> void: _squeeze(Vector2(0.85, 1.15)))
 	kiwi.landed.connect(_on_landed)
 	kiwi.hurt.connect(hide)
@@ -143,6 +144,8 @@ func _on_respawned() -> void:
 	_squash = Vector2.ONE
 	_lightness = kiwi.lightness()
 	rotation = 0.0
+	# The marks over the head depend on abilities a save may have restored.
+	queue_redraw()
 	show()
 
 

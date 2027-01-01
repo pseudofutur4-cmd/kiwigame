@@ -27,7 +27,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_time += delta
 	burning = off_time <= 0.0 or _cycle() >= off_time
-	queue_redraw()
+	if DepthPalette.on_screen(self, size):
+		queue_redraw()
 	super(delta)
 
 

@@ -19,7 +19,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	queue_redraw()
+	if DepthPalette.on_screen(self, size):
+		queue_redraw()
 	if Engine.is_editor_hint():
 		return
 	for body in get_overlapping_bodies():

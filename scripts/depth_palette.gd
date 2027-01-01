@@ -14,6 +14,14 @@ static func sky(y: float) -> Color:
 	return _sample(SKY, y)
 
 
+## True if a box at `node` could be seen now. Saves redrawing what cannot.
+static func on_screen(node: CanvasItem, size: Vector2) -> bool:
+	if Engine.is_editor_hint():
+		return true
+	var corner: Vector2 = node.get_global_transform_with_canvas().origin
+	return node.get_viewport_rect().grow(40.0).intersects(Rect2(corner, size))
+
+
 static func rock(y: float) -> Color:
 	return _sample(ROCK, y)
 

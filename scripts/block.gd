@@ -32,18 +32,30 @@ func _refresh() -> void:
 
 
 func _draw() -> void:
+	# One strip of triangles for the whole block. Tall walls have hundreds of
+	# bands, and drawing each alone was slow.
+	var points: PackedVector2Array = []
+	var colours: PackedColorArray = []
+	var corners: PackedInt32Array = []
+	var strata: PackedVector2Array = []
+	var strata_colours: PackedColorArray = []
 	var y := 0.0
-	while y < size.y:
-		var bottom := minf(y + SLICE, size.y)
-		var a := DepthPalette.rock(global_position.y + y)
-		var b := DepthPalette.rock(global_position.y + bottom)
-		draw_polygon(
-			[Vector2(0, y), Vector2(size.x, y), Vector2(size.x, bottom), Vector2(0, bottom)],
-			[a, a, b, b])
+	while true:
+		var colour := DepthPalette.rock(global_position.y + y)
+		var i := points.size()
+		points.append_array([Vector2(0, y), Vector2(size.x, y)])
+		colours.append_array([colour, colour])
+		if y >= size.y:
+			break
+		corners.append_array([i, i + 1, i + 2, i + 1, i + 3, i + 2])
 		# Strata make falling speed readable against tall walls.
 		if y > 0.0:
-			draw_line(Vector2(0, y), Vector2(size.x, y), a.lightened(0.08), 1.0)
-		y = bottom
+			strata.append_array([Vector2(0, y), Vector2(size.x, y)])
+			strata_colours.append(colour.lightened(0.08))
+		y = minf(y + SLICE, size.y)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), corners, points, colours)
+	if strata:
+		draw_multiline_colors(strata, strata_colours, 1.0)
 	var edge := DepthPalette.rock(global_position.y).lightened(0.35)
 	draw_rect(Rect2(0, 0, size.x, 2), edge)
 	if dusty:
