@@ -7,6 +7,9 @@ extends Node
 var world: World
 var kiwi: Kiwi
 var failures := 0
+var _untouched: Array[Vector2] = []
+## Pieces lying in a fresh world.
+var loose := 0
 
 
 func _ready() -> void:
@@ -34,6 +37,7 @@ func _new_world() -> void:
 	add_child(world)
 	kiwi = world.kiwi
 	await _frames(10)
+	loose = world._pieces().size()
 
 
 func _check(ok: bool, what: String) -> void:
@@ -267,12 +271,19 @@ func _needs(what: String, from: Vector2, to: Vector2, opt: Dictionary) -> void:
 
 ## Steers to `to` (feet position). Options: via (points to pass first), jump
 ## (x to jump at), brake (hold it, below brake_y if given), kicks (how many, each at
-## the top of a rise, past kick_x if given), dive, slack (height allowed on landing), expect_miss, quiet.
+## the top of a rise, past kick_x if given), dive, take (the piece
+## lying there), hop (jump at once), calm (flame jet to wait for), slack (height allowed on landing), expect_miss, quiet.
 func _leg(label: String, to: Vector2, opt := {}) -> bool:
 	var via: Array = opt.get("via", []).duplicate()
-	var jumped := not opt.has("jump")
+	var jumped := not opt.has("jump") and not opt.has("hop")
 	var kicks: int = opt.get("kicks", 0)
 	var settle := 0
+	if opt.has("calm"):
+		# Be patient: set off just as this jet goes out.
+		for i in 240:
+			if opt.calm._cycle() < 0.1:
+				break
+			await _frames(1)
 	var start_x := kiwi.position.x
 	var retries := world.retries
 	for i in 60 * 10:
@@ -286,13 +297,14 @@ func _leg(label: String, to: Vector2, opt := {}) -> bool:
 		_hold("move_left", dx < -3)
 		_hold("kick", false)
 		_hold("dive", opt.get("dive", false) and via.is_empty())
-		if not jumped and (feet.x - opt.jump) * signf(opt.jump - start_x) >= 0:
+		if not jumped and (opt.has("hop")
+				or (feet.x - opt.jump) * signf(opt.jump - start_x) >= 0):
 			jumped = true
 			Input.action_press("jump")
 		elif kiwi.velocity.y >= 0 and jumped and not kiwi.is_on_floor():
 			_hold("jump", false)
 		_hold("brake", opt.get("brake", false) and via.is_empty()
-				and feet.y > opt.get("brake_y", -INF))
+				and kicks <= 0 and settle <= 0 and feet.y > opt.get("brake_y", -INF))
 		var in_place: bool = (not opt.has("kick_x")
 				or (feet.x - opt.kick_x) * signf(opt.kick_x - start_x) >= 0)
 		if (kicks > 0 and settle <= 0 and via.is_empty() and jumped and in_place
@@ -309,10 +321,13 @@ func _leg(label: String, to: Vector2, opt := {}) -> bool:
 				and absf(kiwi.position.x - to.x) < 8):
 			_release()
 			await _frames(8)
+			if opt.get("take", false):
+				await _tap("kick")
+				await _frames(3)
 			if not opt.get("quiet", false):
 				_check(true, label)
 			return true
-		if opt.get("expect_miss", false) and i > 150 + 250 * int(opt.get("quiet", false)):
+		if opt.get("expect_miss", false) and i > 150 + 400 * int(opt.get("quiet", false)):
 			break
 	_release()
 	if not opt.get("expect_miss", false):
@@ -365,7 +380,10 @@ func _full_run() -> void:
 	_check(world.get_node("Checkpoints/KickDrop").active, "nest after the kick gap wakes")
 	await _leg("kick drop", Vector2(300, 3800), {via = [Vector2(600, 3550)], brake = true, brake_y = 3690})
 	await _leg("floor 11", Vector2(60, 4040), {via = [Vector2(170, 3805)]})
-	await _leg("the big gap", Vector2(510, 4040), {jump = 173, kicks = 3})
+	_check(kiwi.weight == 2, "the first kick is still missing")
+	await _leg("loose piece", Vector2(150, 4040), {take = true})
+	_check(kiwi.weight == 3, "whole again by fetching")
+	await _leg("the big gap", Vector2(510, 4040), {jump = 173, kicks = 2, brake = true})
 	_check(world.retries == 0, "no retries so far")
 	await _leg("the long fall", Vector2(320, 4940),
 			{via = [Vector2(560, 4045), Vector2(480, 4262), Vector2(350, 4482), Vector2(480, 4702)]})
@@ -402,13 +420,39 @@ func _weight() -> void:
 	_check(kiwi.weight == 2 and kiwi.is_on_floor(), "the piece stays behind")
 	await _tap("kick")
 	await _frames(3)
-	_check(kiwi.weight == 3 and _pieces() == 0, "a nearby piece can be taken back")
+	_check(kiwi.weight == 3 and _pieces() == 0, "a piece underfoot can be taken back")
+
+	# Nests save the weight and the pieces, and give nothing.
+	await _place(100, 4040)
+	kiwi.set_weight(1)
+	world._save_weight()
+	await _walk_to(150)
+	await _tap("kick")
+	await _frames(3)
+	_check(kiwi.weight == 2 and _pieces() == -1, "a loose piece can be taken")
+	kiwi.respawn(Vector2(510, 4000), 2)
+	await _frames(40)
+	_check(world.get_node("Checkpoints/LongFall").active and kiwi.weight == 2, "a nest does not mend")
+	world.retry()
+	await _frames(40)
+	_check(kiwi.weight == 2 and _pieces() == -1, "a retry keeps the weight the nest saw")
+	await _place(590, 6080)
+	kiwi.set_weight(1)
+	world._save_weight()
+	await _walk_to(580)
+	await _tap("kick")
+	world.retry()
+	await _frames(40)
+	_check(kiwi.weight == 1 and _pieces() == -1, "a piece taken after the nest returns on retry")
+	kiwi.set_weight(1)
+	await _place(545, 6080 - 400)
 
 	# A piece makes thorns safe to stand on.
+	var before := world.retries
 	await _place(330, 2150)
 	await _tap("kick")
 	await _frames(70)
-	_check(world.retries == 1 and kiwi.is_on_floor() and absf(kiwi.position.y - 2209) < 2,
+	_check(world.retries == before and kiwi.is_on_floor() and absf(kiwi.position.y - 2209) < 2,
 			"a piece is a step over thorns (at %s)" % kiwi.position)
 
 	# Weak floors need a whole, diving kiwi.
@@ -434,17 +478,33 @@ func _weight() -> void:
 			{jump = 330, brake = true})
 	await _needs("door needs weight left behind", Vector2(400, 7760), Vector2(180, 7760), {jump = 366})
 	kiwi.unlock(Kiwi.Ability.KICK)
-	await _room("updraft", "Updraft", [
+	await _room("updraft", "Updraft", 3, [
 		[Vector2(480, 7520), {jump = 330, kicks = 2}],
 		[Vector2(600, 7760), {via = [Vector2(600, 7525)]}]])
-	await _room("scales", "Scales", [
-		[Vector2(400, 7760), {jump = 528, kicks = 1, kick_x = 452}],
+	await _room("updraft", "Updraft", 0, [[Vector2(480, 7520), {}]])
+	await _room("scales", "Scales", 0, [
+		[Vector2(575, 7760), {take = true}],
+		[Vector2(400, 7760), {jump = 563, kicks = 1, kick_x = 455}],
 		[Vector2(275, 7760), {jump = 366}], [Vector2(180, 7760), {}]])
-	await _room("slabs", "Slabs", [[Vector2(50, 8300), {via = [Vector2(50, 7765)], dive = true}]])
+	var take_both := [[Vector2(215, 7760), {take = true}], [Vector2(130, 7760), {take = true}]]
+	await _room("slabs", "Slabs", 1, take_both + [
+		[Vector2(50, 8300), {via = [Vector2(50, 7765)], dive = true}]])
+	await _room("slabs", "Slabs", 0, take_both + [
+		[Vector2(50, 8040), {via = [Vector2(50, 7765)], kicks = 1}],
+		[Vector2(50, 8300), {hop = true, kicks = 1}]])
+
+
+func _walk_to(x: float) -> void:
+	for i in 120:
+		_hold("move_right", x - kiwi.position.x > 3)
+		_hold("move_left", x - kiwi.position.x < -3)
+		await _frames(1)
+	_release()
+	await _frames(10)
 
 
 func _pieces() -> int:
-	return get_tree().get_nodes_in_group("marrow").size()
+	return world._pieces().size() - loose
 
 
 ## Real art is optional. Without it the shapes stay; with it, states map to names.
@@ -560,41 +620,65 @@ func _deep_rooms(part: int) -> void:
 
 
 func _upper_rooms() -> void:
-	await _room("crumble run", "CrumbleRun", [
-		[Vector2(360, 5170), {jump = 422}], [Vector2(260, 5170), {jump = 336}],
-		[Vector2(160, 5170), {jump = 236}], [Vector2(60, 5390), {via = [Vector2(105, 5175)]}]])
-	await _room("crumble back", "CrumbleBack", [
-		[Vector2(225, 5390), {jump = 104}], [Vector2(375, 5390), {jump = 244}],
-		[Vector2(530, 5390), {jump = 394}]])
-	await _room("first flame", "FirstFlame", [
-		[Vector2(600, 5606), {jump = 550, kicks = 1, kick_x = 590, slack = 16}], [Vector2(530, 5620), {}]])
-	await _room("vents", "Vents", [
-		[Vector2(240, 5620), {}], [Vector2(60, 5850), {via = [Vector2(180, 5625)]}]])
-	await _room("jets", "Jets", [
-		[Vector2(260, 5850), {jump = 134}], [Vector2(430, 5850), {jump = 294}],
-		[Vector2(605, 6080), {via = [Vector2(590, 5855)]}]])
+	await _room("big gap", "BigGap", 0, [
+		[Vector2(150, 4040), {take = true}],
+		[Vector2(510, 4040), {jump = 173, kicks = 1, brake = true}]])
+	for arrive: int in [3, 0]:
+		await _room("crumble run", "CrumbleRun", arrive, [
+			[Vector2(360, 5170), {jump = 422}], [Vector2(260, 5170), {jump = 336}],
+			[Vector2(160, 5170), {jump = 236}], [Vector2(60, 5390), {via = [Vector2(105, 5175)]}]])
+		await _room("crumble back", "CrumbleBack", arrive, [
+			[Vector2(225, 5390), {jump = 104}], [Vector2(375, 5390), {jump = 244}],
+			[Vector2(530, 5390), {jump = 394}]])
+		await _room("vents", "Vents", arrive, [
+			[Vector2(240, 5620), {}], [Vector2(60, 5850), {via = [Vector2(180, 5625)]}]])
+	var vent: Array = world.get_node("Terrain/Flames").get_children().filter(
+			func(node: Node) -> bool: return node is FlameJet and node.position.y > 5700)
+	await _room("jets in a hurry", "Jets", 3, [
+		[Vector2(260, 5850), {jump = 134}], [Vector2(430, 5850), {jump = 294}]])
+	for arrive: int in [3, 0]:
+		await _room("patient jets", "Jets", arrive, [
+			[Vector2(115, 5850), {}], [Vector2(260, 5850), {jump = 134, calm = vent[0]}],
+			[Vector2(430, 5850), {jump = 294, calm = vent[1]}],
+			[Vector2(605, 6080), {via = [Vector2(590, 5855)]}]])
+	await _room("first flame", "FirstFlame", 0, [
+		[Vector2(512, 5390), {take = true}],
+		[Vector2(600, 5606), {jump = 550, kicks = 1, kick_x = 590, slack = 16}],
+		[Vector2(530, 5620), {}]])
 
 
 func _lower_rooms() -> void:
-	await _room("lighter", "Lighter", [
-		[Vector2(130, 6080), {jump = 566, kicks = 3}],
+	await _room("lighter", "Lighter", 0, [
+		[Vector2(580, 6080), {take = true}],
+		[Vector2(140, 6080), {jump = 566, kicks = 1, brake = true}],
 		[Vector2(40, 6310), {via = [Vector2(50, 6085)]}]])
-	await _room("cinders", "Cinders", [
-		[Vector2(75, 6310), {wait = 50}], [Vector2(175, 6310), {wait = 50}],
-		[Vector2(290, 6310), {jump = 180, wait = 50}], [Vector2(455, 6310), {jump = 380, wait = 50}],
-		[Vector2(525, 6310), {}]])
-	await _room("the plunge", "Plunge", [
-		[Vector2(320, 7520), {brake = false, via = [Vector2(590, 6315), Vector2(430, 6562),
-			Vector2(230, 6802), Vector2(350, 7042), Vector2(150, 7282)]}]])
+	for arrive: int in [3, 0]:
+		await _room("cinders", "Cinders", arrive, [
+			[Vector2(75, 6310), {wait = 50}], [Vector2(175, 6310), {wait = 50}],
+			[Vector2(290, 6310), {jump = 180, wait = 50}], [Vector2(455, 6310), {jump = 380, wait = 50}],
+			[Vector2(525, 6310), {}]])
+		await _room("the plunge", "Plunge", arrive, [
+			[Vector2(180, 7520), {via = [Vector2(590, 6315), Vector2(430, 6562),
+				Vector2(230, 6802), Vector2(350, 7042), Vector2(150, 7282)]}]])
 
 
-func _room(label: String, nest: String, legs: Array) -> void:
+## `arrive` is the weight carried in. 0 proves a room is never a dead end.
+func _room(label: String, nest: String, arrive: int, legs: Array) -> void:
 	var checkpoint: Checkpoint = world.get_node("Checkpoints/" + nest)
+	label += " arriving with %d" % arrive
+	if _untouched.is_empty():
+		var fresh: Node = load("res://scenes/world.tscn").instantiate()
+		for piece: Node2D in fresh.get_node("LooseWeight").get_children():
+			_untouched.append(piece.position)
+		fresh.free()
 	var wins := 0
 	const TRIES := 12
 	for attempt in TRIES:
 		_release()
 		world._spawn = checkpoint.global_position
+		world._reached = checkpoint.get_index()
+		world._saved_weight = arrive
+		world._saved_pieces = _untouched.duplicate()
 		world.retry()
 		await _frames(40 + attempt * 11)
 		var won := true

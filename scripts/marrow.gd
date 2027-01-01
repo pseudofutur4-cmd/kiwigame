@@ -1,6 +1,6 @@
 class_name Marrow
 extends CharacterBody2D
-## A piece of weight the kiwi kicked away. It falls, lands hard, and stays.
+## A piece of weight, kicked away or left lying in the level. It falls and stays.
 ## Solid only from above, so the kiwi can never be trapped by its own weight.
 
 signal struck
@@ -9,6 +9,13 @@ const COLOUR := Color("f3e6c8")
 const START_SPEED := 300.0
 const MAX_SPEED := 620.0
 const PULL := 1400.0
+
+## Shows that the kiwi can take it now.
+var in_reach := false:
+	set(value):
+		if value != in_reach:
+			in_reach = value
+			queue_redraw()
 
 var _resting := false
 
@@ -39,6 +46,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if in_reach:
+		draw_arc(Vector2.ZERO, 12.0, 0.0, TAU, 24, Color(COLOUR, 0.8), 1.5)
 	# A smooth pale stone. Keep it plain: the player should wonder what it is.
 	draw_colored_polygon([
 		Vector2(-6, 7), Vector2(-7, 1), Vector2(-5, -6), Vector2(5, -7),

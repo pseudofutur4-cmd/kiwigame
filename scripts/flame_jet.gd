@@ -62,6 +62,9 @@ func _draw() -> void:
 	var box := Rect2(Vector2.ZERO, size)
 	if _choked:
 		draw_rect(Rect2(0, size.y - 3, size.x, 3), Color(GOLD, 0.5))
+		# Keep showing the rhythm: taking the weight away may light it at once.
+		if off_time <= 0.0 or _cycle() > off_time - WARNING:
+			draw_rect(box, Color(GOLD, 0.3), false, 1.0)
 	elif burning or Engine.is_editor_hint():
 		draw_rect(box, Color(GOLD, 0.75 + 0.15 * sin(_time * 40.0)))
 		draw_rect(box.grow_individual(-size.x * 0.25, -size.y * 0.25,

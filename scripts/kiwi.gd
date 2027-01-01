@@ -151,7 +151,7 @@ func unlock(ability: Ability) -> void:
 
 
 ## Puts the kiwi's feet at `at`, at rest. Abilities are kept.
-func respawn(at: Vector2) -> void:
+func respawn(at: Vector2, pieces := MAX_WEIGHT) -> void:
 	global_position = at - Vector2(0, HALF_HEIGHT)
 	velocity = Vector2.ZERO
 	state = State.IDLE
@@ -162,7 +162,7 @@ func respawn(at: Vector2) -> void:
 	wind = Vector2.ZERO
 	_jumping = false
 	brake_left = brake_time
-	set_weight(MAX_WEIGHT)
+	set_weight(pieces)
 	reset_physics_interpolation()
 	respawned.emit()
 
