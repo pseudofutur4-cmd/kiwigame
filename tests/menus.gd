@@ -18,6 +18,7 @@ func _ready() -> void:
 	await _first_start()
 	await _pause()
 	await _saving()
+	await _last_words()
 	await _damaged_saves()
 	await _settings()
 	await _remapping()
@@ -197,6 +198,16 @@ func _saving() -> void:
 	_check(fresh.get("nest") == "FirstLanding" and fresh.abilities.is_empty(), "the new journey saves cleanly")
 
 
+## The last words must show from where the kiwi lands, not only at the gate.
+func _last_words() -> void:
+	game.world.restore({"nest": "Gate", "weight": 0, "pieces": [], "layout": 1, "abilities": ["BRAKE", "KICK"]})
+	await _frames(520)
+	var shown := 0
+	for words: Whisper in game.world.get_node("Whispers").get_children():
+		shown += int(words.modulate.a > 0.9)
+	_check(shown == 3, "the gate says all it has to say (%d lines)" % shown)
+
+
 func _damaged_saves() -> void:
 	var good := FileAccess.get_file_as_string(SaveGame.path)
 	var cases := {
@@ -237,8 +248,30 @@ func _put(file: String, text: String) -> void:
 	out.close()
 
 
+func _click(text: String) -> void:
+	for row in game.menu._list.get_children():
+		if row is MenuRow and row.text == text:
+			var at: Vector2 = row.get_global_transform_with_canvas() * (row.size / 2.0)
+			for down: bool in [true, false]:
+				var event := InputEventMouseButton.new()
+				event.button_index = MOUSE_BUTTON_LEFT
+				event.position = at
+				event.global_position = at
+				event.pressed = down
+				get_viewport().push_input(event, true)
+				await _frames(2)
+			return
+	_check(false, "row '%s' is there to click" % text)
+
+
 func _settings() -> void:
 	await _start()
+	await _click("settings")
+	_check(game.menu._page == "settings", "the mouse works too")
+	await _click("reduced motion")
+	await _click("reduced motion")
+	_check(not Settings.reduced_motion and _focus() == "reduced motion", "and keeps its place")
+	await _click("back")
 	await _choose("settings")
 	await _choose("screen shake")
 	_check(Settings.screen_shake == 0.5 and _focus() == "screen shake", "a setting changes in place")

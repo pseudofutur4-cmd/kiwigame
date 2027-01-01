@@ -2,7 +2,7 @@ extends Node
 ## Plays the game with simulated input. Run:
 ## godot --headless --fixed-fps 60 --path . res://tests/playthrough.tscn
 ## Add "-- run" to run one part (moves, retries, nests, dangers, run, rooms1, rooms2,
-## weight, sprites, art).
+## weight, sprites, art, journey). A number after "journey" delays each room's start.
 
 var world: World
 var kiwi: Kiwi
@@ -19,6 +19,7 @@ func _ready() -> void:
 		"moves": _mechanics, "retries": _leap_retry, "nests": _nests, "dangers": _moves_and_dangers,
 		"run": _full_run, "rooms1": _deep_rooms.bind(1), "rooms2": _deep_rooms.bind(2),
 		"weight": _weight, "sprites": _sprites, "art": _art,
+		"journey": _journey,
 	}
 	# Parts are independent, so they can run side by side in separate processes.
 	var chosen := OS.get_cmdline_user_args()
@@ -273,7 +274,7 @@ func _needs(what: String, from: Vector2, to: Vector2, opt: Dictionary) -> void:
 ## (x to jump at), brake (hold it, below brake_y if given), kicks (how many, each at
 ## the top of a rise, past kick_x if given), dive, wary (jets
 ## to slow down for), take (the piece
-## lying there), hop (jump at once), calm (flame jet to wait for), slack (height allowed on landing), expect_miss, quiet.
+## lying there), hop (jump at once), calm (flame jet to wait for), after (cinder to let fall), slack (height allowed on landing), expect_miss, quiet.
 func _leg(label: String, to: Vector2, opt := {}) -> bool:
 	var via: Array = opt.get("via", []).duplicate()
 	var jumped := not opt.has("jump") and not opt.has("hop")
@@ -283,6 +284,13 @@ func _leg(label: String, to: Vector2, opt := {}) -> bool:
 		# Be patient: set off just as this jet goes out.
 		for i in 240:
 			if opt.calm._cycle() < 0.1:
+				break
+			await _frames(1)
+	if opt.has("after"):
+		# Look up, and go once this cinder has fallen.
+		var cinder: Cinder = world.get_node("Terrain/Embers/" + opt.after)
+		for i in 240:
+			if cinder._step == Cinder.Step.GONE and cinder._timer > cinder.return_time - 0.1:
 				break
 			await _frames(1)
 	var start_x := kiwi.position.x
@@ -621,6 +629,114 @@ func _expected(frames: SpriteFrames, title: StringName) -> StringName:
 	return title
 
 
+## The whole game in one go: from the title to the gate, with one body of weight
+## carried all the way and a retry after every mistake, then a continue.
+func _journey() -> void:
+	const FOLDER := "user://tests_journey"
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	var tag := str(OS.get_process_id())
+	SaveGame.path = "%s/%s.json" % [FOLDER, tag]
+	Settings.path = "%s/%s.cfg" % [FOLDER, tag]
+	if world:
+		world.queue_free()
+		await world.tree_exited
+	var game: Game = load("res://scenes/main.tscn").instantiate()
+	add_child(game)
+	await _frames(10)
+	var late := 0
+	for word in OS.get_cmdline_user_args():
+		if word.is_valid_int():
+			late = int(word)
+	game.menu.begin.emit()
+	await _frames(10 + late)
+	world = game.world
+	kiwi = world.kiwi
+	for leg: Array in [
+			[Vector2(-970, -24), {jump = -1020}], [Vector2(-900, 0), {}], [Vector2(-670, 0), {jump = -768}],
+			[Vector2(-560, -40), {jump = -625}], [Vector2(-400, -80), {jump = -462}], [Vector2(-30, -80), {}],
+			[Vector2(250, 1700), {via = [Vector2(30, -70)]}]]:
+		await _leg("cliff", leg[0], leg[1])
+	_check(world.retries == 0, "the cliff and the leap in one try")
+	var flames: Array = world.get_node("Terrain/Flames").get_children().filter(
+			func(node: Node) -> bool: return node is FlameJet and node.position.y > 5700)
+	var plunge_jet: FlameJet = world.get_node("Terrain/Plunge/FlameJet")
+	# Nest, then the legs to the next nest.
+	var route := [
+		["FirstLanding", [Vector2(450, 1940), {via = [Vector2(515, 1705)]}], [Vector2(200, 2180), {via = [Vector2(285, 1945)]}]],
+		["Stones", [Vector2(385, 2180), {jump = 292}], [Vector2(495, 2180), {jump = 402}],
+			[Vector2(420, 2420), {via = [Vector2(545, 2185)]}], [Vector2(300, 2650), {via = [Vector2(320, 2425)]}]],
+		["BrakeLesson", [Vector2(400, 2650), {}], [Vector2(560, 2880), {via = [Vector2(470, 2655)]}],
+			[Vector2(230, 2864), {jump = 411, brake = true}]],
+		["BrakeDrop", [Vector2(350, 3110), {via = [Vector2(110, 2869)], brake = true, brake_y = 2910}]],
+		["BrakeJumps", [Vector2(570, 3340), {via = [Vector2(420, 3115)]}], [Vector2(330, 3340), {jump = 496, brake = true}],
+			[Vector2(135, 3340), {jump = 301, brake = true}], [Vector2(50, 3590), {via = [Vector2(80, 3345)]}]],
+		["KickLesson", [Vector2(200, 3590), {}], [Vector2(515, 3545), {jump = 283, kicks = 1}]],
+		["KickDrop", [Vector2(300, 3800), {via = [Vector2(600, 3550)], brake = true, brake_y = 3690}],
+			[Vector2(60, 4040), {via = [Vector2(170, 3805)]}]],
+		["BigGap", [Vector2(150, 4040), {take = true}], [Vector2(510, 4040), {jump = 173, kicks = 2, brake = true}]],
+		["LongFall", [Vector2(320, 4940), {via = [Vector2(560, 4045), Vector2(480, 4262), Vector2(350, 4482), Vector2(480, 4702)]}]],
+		["Crumbling", [Vector2(600, 5170), {via = [Vector2(560, 4945)]}]],
+		["CrumbleRun", [Vector2(360, 5170), {jump = 422}], [Vector2(260, 5170), {jump = 336}],
+			[Vector2(160, 5170), {jump = 236}], [Vector2(60, 5390), {via = [Vector2(105, 5175)]}]],
+		["CrumbleBack", [Vector2(225, 5390), {jump = 104}], [Vector2(375, 5390), {jump = 244}], [Vector2(530, 5390), {jump = 394}]],
+		["FirstFlame", [Vector2(512, 5390), {take = true}],
+			[Vector2(600, 5606), {jump = 550, kicks = 1, kick_x = 590, slack = 16}], [Vector2(530, 5620), {}]],
+		["Vents", [Vector2(240, 5620), {}], [Vector2(60, 5850), {via = [Vector2(180, 5625)]}]],
+		["Jets", [Vector2(115, 5850), {}], [Vector2(260, 5850), {jump = 134, calm = flames[0]}],
+			[Vector2(430, 5850), {jump = 294, calm = flames[1]}], [Vector2(605, 6080), {via = [Vector2(590, 5855)]}]],
+		["Lighter", [Vector2(580, 6080), {take = true}], [Vector2(140, 6080), {jump = 566, kicks = 1, brake = true}],
+			[Vector2(40, 6310), {via = [Vector2(50, 6085)]}]],
+		["Cinders", [Vector2(75, 6310), {}], [Vector2(175, 6310), {after = "Cinder"}], [Vector2(290, 6310), {jump = 178, after = "Cinder2"}],
+			[Vector2(455, 6310), {jump = 382, after = "Cinder3"}], [Vector2(525, 6310), {after = "Cinder4"}]],
+		["Plunge", [Vector2(180, 7520), {wary = [plunge_jet], via = [Vector2(590, 6315), Vector2(430, 6562),
+			Vector2(230, 6802), Vector2(350, 7042), Vector2(150, 7282)]}]],
+		["Updraft", [Vector2(480, 7520), {jump = 330, kicks = 1}], [Vector2(600, 7760), {via = [Vector2(600, 7525)]}]],
+		["Scales", [Vector2(575, 7760), {take = true}], [Vector2(400, 7760), {jump = 563, kicks = 1, kick_x = 455}],
+			[Vector2(275, 7760), {jump = 366}], [Vector2(180, 7760), {}]],
+		["Slabs", [Vector2(215, 7760), {take = true}], [Vector2(130, 7760), {take = true}],
+			[Vector2(50, 8040), {via = [Vector2(50, 7765)], kicks = 1}], [Vector2(50, 8300), {hop = true, kicks = 1}]],
+	]
+	for room: Array in route:
+		var nest: Checkpoint = world.get_node("Checkpoints/" + room[0])
+		_check(nest.active, "%s reached with %d weight, %d retries" % [room[0], kiwi.weight, world.retries])
+		var through := false
+		for attempt in 20:
+			through = true
+			for leg: Array in room.slice(1):
+				var opt: Dictionary = leg[1].duplicate()
+				opt.expect_miss = true
+				opt.quiet = true
+				var before := world.retries
+				if not await _leg("", leg[0], opt):
+					through = false
+					if attempt < 3:
+						print("      %s: missed %s from %s, at %s, %s" % [room[0], leg[0], nest.name, kiwi.position, "hurt" if world.retries > before else "late"])
+					if world.retries == before:
+						world.retry()
+					break
+				await _frames(opt.get("wait", 0))
+			if through:
+				break
+			await _frames(40 + 13 * attempt)
+		if not through:
+			_check(false, "%s can be finished (stopped at %s)" % [room[0], kiwi.position])
+			return
+	_check(world.get_node("Checkpoints/Gate").active, "the gate is reached, %d retries in all" % world.retries)
+	_check(SaveGame.read().get("nest") == "Gate", "and saved")
+	game.free()
+	game = load("res://scenes/main.tscn").instantiate()
+	add_child(game)
+	await _frames(5)
+	game.menu.carry_on.emit()
+	await _frames(90)
+	_check(game.world.kiwi.position.distance_to(Vector2(480, 8293)) < 2, "continue returns to the gate")
+	game.free()
+	world = null
+	for file in DirAccess.get_files_at(FOLDER):
+		if file.begins_with(tag):
+			DirAccess.remove_absolute(FOLDER + "/" + file)
+
+
 ## Rooms with moving dangers. Each is tried from its nest at several moments,
 ## so the count is a rough difficulty reading. At least two must succeed.
 func _deep_rooms(part: int) -> void:
@@ -669,9 +785,9 @@ func _lower_rooms() -> void:
 		[Vector2(40, 6310), {via = [Vector2(50, 6085)]}]])
 	for arrive: int in [3, 0]:
 		await _room("cinders", "Cinders", arrive, [
-			[Vector2(75, 6310), {wait = 50}], [Vector2(175, 6310), {wait = 50}],
-			[Vector2(290, 6310), {jump = 180, wait = 50}], [Vector2(455, 6310), {jump = 380, wait = 50}],
-			[Vector2(525, 6310), {}]])
+			[Vector2(75, 6310), {}], [Vector2(175, 6310), {after = "Cinder"}],
+			[Vector2(290, 6310), {jump = 178, after = "Cinder2"}], [Vector2(455, 6310), {jump = 382, after = "Cinder3"}],
+			[Vector2(525, 6310), {after = "Cinder4"}]])
 		await _room("the plunge, watching the fire", "Plunge", arrive, [
 			[Vector2(180, 7520), {wary = [world.get_node("Terrain/Plunge/FlameJet")], via = [Vector2(590, 6315), Vector2(430, 6562),
 				Vector2(230, 6802), Vector2(350, 7042), Vector2(150, 7282)]}]])

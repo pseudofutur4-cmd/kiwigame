@@ -6,3 +6,6 @@ Godot_v*
 
 # Exported builds
 build/
+
+# Local test builds
+builds/

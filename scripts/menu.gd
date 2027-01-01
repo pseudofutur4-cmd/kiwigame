@@ -11,7 +11,7 @@ signal to_title
 signal quit
 
 const INK := Color("fff6e0")
-const FAINT := Color("d8cfc0", 0.88)
+const FAINT := Color("e6dccb", 0.95)
 const SHADE := Color(0.05, 0.04, 0.08, 0.84)
 
 var has_progress := false
@@ -119,7 +119,7 @@ func _show(page: String, focus := "") -> void:
 	for child in _holder.get_children():
 		child.free()
 	_holder.show()
-	_shade.visible = page != "title" and not (page == "confirm" and _home == "title")
+	_shade.visible = page != "title"
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 1)
 	_list.custom_minimum_size.x = 250
@@ -171,7 +171,7 @@ func _show(page: String, focus := "") -> void:
 	_list.reset_size()
 	var area := _holder.get_viewport_rect().size
 	_list.position = ((area - _list.size) / 2.0).round()
-	if page == "title" or (page == "confirm" and _home == "title"):
+	if page == "title":
 		_list.position = Vector2(173.0, 30.0)
 	_link(focus)
 

@@ -37,5 +37,5 @@ func _draw() -> void:
 
 func _write(font: Font, words: String, align: HorizontalAlignment, colour: Color) -> void:
 	var at := Vector2(0, 15)
-	draw_string_outline(font, at, words, align, size.x, 13, 5, Color(0.05, 0.08, 0.14, 0.75))
+	draw_string_outline(font, at, words, align, size.x, 13, 5, Color(0.05, 0.08, 0.14, 0.9))
 	draw_string(font, at, words, align, size.x, 13, colour)
