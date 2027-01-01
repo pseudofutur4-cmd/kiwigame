@@ -23,9 +23,46 @@ func _ready() -> void:
 	await _settings()
 	await _remapping()
 	await _pad()
+	await _feather()
 	_wipe()
 	print("RESULT: ", "PASS" if failures == 0 else "%d FAILED" % failures)
 	get_tree().quit(mini(failures, 1))
+
+
+func _mouse(at: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = at
+	get_viewport().push_input(motion, true)
+	await _frames(60)
+
+
+## The stem stays on the mouse while the feather points away from the kiwi.
+func _feather() -> void:
+	await _start()
+	var cursor: FeatherCursor = game.get_node("FeatherCursor")
+	_check(not cursor.visible, "the feather waits for the mouse")
+	for paused: bool in [false, true]:
+		var kiwi := game.world.kiwi
+		var at := kiwi.get_canvas_transform() * kiwi.global_position
+		for way in 8:
+			var out := Vector2.from_angle(TAU * way / 8.0)
+			await _mouse(at + out * 60.0)
+			var off := absf(angle_difference(cursor.angle, out.angle()))
+			if not cursor.visible or off > 0.05 or cursor._drawing.position.distance_to(at + out * 60.0) > 0.1:
+				_check(false, "feather at %d degrees is %.2f off" % [45 * way, off])
+		_check(true, "the feather points away from the kiwi all round%s" % [", even when paused" if paused else ""])
+		if not paused:
+			# Not with Enter: the mouse may be resting on another choice.
+			await game._begin()
+			await _frames(30)
+			await _key(KEY_ESCAPE)
+			await _frames(30)
+			_check(get_tree().paused, "the game is paused")
+	await _button(JOY_BUTTON_DPAD_DOWN)
+	_check(not cursor.visible, "a controller puts the feather away")
+	await _mouse(Vector2(300, 200))
+	_check(cursor.visible, "and the mouse brings it back")
+	get_tree().paused = false
 
 
 func _wipe() -> void:

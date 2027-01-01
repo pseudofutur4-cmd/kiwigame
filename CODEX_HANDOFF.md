@@ -52,3 +52,14 @@ Claude sets these when placing the scene.
   720 x 405 still cover it, and only their middle shows.
 - Near the edge, the camera looks up to 100 px ahead of the kiwi, and the mouse can pan it up to 70 px more.
   The layers still cover the screen.
+
+## Feather cursor
+
+The mouse arrow is now a feather resting in a small cup. It swings round the end of its stem to point away
+from the kiwi. Simple shapes stand in for now. To replace them, add one file; no code changes are needed.
+
+- `art/cursor/feather.png`, transparent, 48 x 32, one still image.
+- Draw the feather pointing **right**, with the cup behind the stem on the left.
+- The end of the stem goes exactly at pixel (8, 16). That is the pivot and the point that clicks.
+- It is drawn at the same pixel size as the kiwi and turned smoothly in code, so please don't draw rotations.
+- It needs a dark outline, because it crosses pale sky, deep red and cream flames.
