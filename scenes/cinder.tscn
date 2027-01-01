@@ -5,10 +5,10 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_15880"]
 radius = 7.0
 
-[node name="Cinder" type="Area2D" unique_id=2009976670 groups=["resets"]]
+[node name="Cinder" type="Area2D" unique_id=466896611 groups=["resets"]]
 collision_layer = 0
-collision_mask = 2
+collision_mask = 6
 script = ExtResource("1_8jn72")
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=587965882]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=2097198093]
 shape = SubResource("CircleShape2D_15880")

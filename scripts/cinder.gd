@@ -57,6 +57,13 @@ func reset() -> void:
 	reset_physics_interpolation()
 
 
+func _smother(touched: bool) -> void:
+	if touched and burning:
+		super(touched)
+		_step = Step.GONE
+		_timer = return_time
+
+
 func _kiwi_below() -> bool:
 	var kiwi: Node2D = get_tree().get_first_node_in_group("kiwi")
 	var away := kiwi.global_position - global_position

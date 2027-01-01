@@ -4,6 +4,9 @@ extends Node2D
 
 const FADE_OUT := 0.12
 const FADE_IN := 0.18
+const MARROW := preload("res://scenes/marrow.tscn")
+## How close a piece must be for the kiwi to take it back.
+const PICK_UP := 30.0
 
 ## Below this height the kiwi has left the cliff for good.
 @export var leap_y := 120.0
@@ -33,6 +36,8 @@ func _ready() -> void:
 	kiwi.hurt.connect(retry)
 	kiwi.stepped.connect(_on_stepped)
 	kiwi.landed.connect(_on_landed)
+	kiwi.kicked.connect(_on_kicked)
+	kiwi.reached_for_weight.connect(_on_reached_for_weight)
 	for checkpoint: Checkpoint in $Checkpoints.get_children():
 		checkpoint.reached.connect(_on_checkpoint_reached)
 	camera.snap()
@@ -71,6 +76,7 @@ func retry() -> void:
 
 func _return_to_checkpoint() -> void:
 	kiwi.respawn(_spawn)
+	get_tree().call_group("marrow", "queue_free")
 	# Every try meets the same room with the same timing.
 	get_tree().call_group("resets", "reset")
 	camera.snap()
@@ -84,8 +90,32 @@ func _on_checkpoint_reached(checkpoint: Checkpoint) -> void:
 		return
 	_reached = checkpoint.get_index()
 	_spawn = checkpoint.global_position
+	# A new nest makes the kiwi whole again. Pieces already left stay put.
+	kiwi.set_weight(Kiwi.MAX_WEIGHT)
 	for other: Checkpoint in $Checkpoints.get_children():
 		other.active = other == checkpoint
+
+
+func _on_kicked(at: Vector2) -> void:
+	var piece: Marrow = MARROW.instantiate()
+	piece.position = at
+	piece.struck.connect(camera.shake.bind(1.5))
+	add_child(piece)
+
+
+func _on_reached_for_weight() -> void:
+	if kiwi.weight >= Kiwi.MAX_WEIGHT:
+		return
+	var nearest: Marrow = null
+	var best := PICK_UP
+	for piece: Marrow in get_tree().get_nodes_in_group("marrow"):
+		var away := piece.global_position.distance_to(kiwi.global_position)
+		if away < best and not piece.is_queued_for_deletion():
+			nearest = piece
+			best = away
+	if nearest:
+		nearest.queue_free()
+		kiwi.set_weight(kiwi.weight + 1)
 
 
 func _on_landed(speed: float) -> void:

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/marrow.gd" id="1_dq2hy"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p0t3a"]
+size = Vector2(12, 14)
+
+[node name="Marrow" type="CharacterBody2D" unique_id=916908570 groups=["marrow"]]
+collision_layer = 5
+script = ExtResource("1_dq2hy")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1921777762]
+shape = SubResource("RectangleShape2D_p0t3a")
+one_way_collision = true

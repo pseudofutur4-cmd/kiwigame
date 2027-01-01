@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/door.gd" id="1_hpvv5"]
+
+[node name="Door" type="StaticBody2D" unique_id=931428156 groups=["resets"]]
+collision_mask = 0
+script = ExtResource("1_hpvv5")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1281895539]

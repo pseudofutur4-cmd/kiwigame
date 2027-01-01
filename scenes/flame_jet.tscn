@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/flame_jet.gd" id="1_5le13"]
 
-[node name="FlameJet" type="Area2D" unique_id=873760078 groups=["resets"]]
+[node name="FlameJet" type="Area2D" unique_id=902859438 groups=["resets"]]
 collision_layer = 0
-collision_mask = 2
+collision_mask = 6
 script = ExtResource("1_5le13")
 
-[node name="Shape" type="CollisionShape2D" parent="." unique_id=1506141173]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=354045029]

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weak_floor.gd" id="1_7bn0e"]
+
+[node name="WeakFloor" type="StaticBody2D" unique_id=1230967619 groups=["resets"]]
+collision_mask = 0
+script = ExtResource("1_7bn0e")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=312356759]

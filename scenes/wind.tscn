@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wind.gd" id="1_wx8gj"]
+
+[node name="Wind" type="Area2D" unique_id=48264443]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_wx8gj")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1208902426]

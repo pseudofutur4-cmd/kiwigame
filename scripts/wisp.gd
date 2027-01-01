@@ -28,6 +28,8 @@ func reset() -> void:
 	if Engine.is_editor_hint():
 		return
 	_time = 0.0
+	burning = true
+	show()
 	_glide()
 	reset_physics_interpolation()
 

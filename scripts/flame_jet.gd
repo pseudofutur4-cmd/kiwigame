@@ -1,7 +1,7 @@
 @tool
 class_name FlameJet
 extends Fire
-## Flame that switches on and off. Its origin is the top-left corner.
+## Flame that switches on and off. Weight left inside keeps it out. Its origin is the top-left corner.
 
 const WARNING := 0.4
 
@@ -16,6 +16,7 @@ const WARNING := 0.4
 @export var offset := 0.0
 
 var _time := 0.0
+var _choked := false
 
 
 func _ready() -> void:
@@ -30,8 +31,15 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 
 
+func _smother(touched: bool) -> void:
+	_choked = touched
+	if _choked:
+		burning = false
+
+
 func reset() -> void:
 	_time = offset
+	_choked = false
 	burning = off_time <= 0.0
 
 
@@ -52,7 +60,9 @@ func _refresh() -> void:
 
 func _draw() -> void:
 	var box := Rect2(Vector2.ZERO, size)
-	if burning or Engine.is_editor_hint():
+	if _choked:
+		draw_rect(Rect2(0, size.y - 3, size.x, 3), Color(GOLD, 0.5))
+	elif burning or Engine.is_editor_hint():
 		draw_rect(box, Color(GOLD, 0.75 + 0.15 * sin(_time * 40.0)))
 		draw_rect(box.grow_individual(-size.x * 0.25, -size.y * 0.25,
 				-size.x * 0.25, -size.y * 0.25), Color("fff3c9"))

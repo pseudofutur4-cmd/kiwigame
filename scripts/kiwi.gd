@@ -5,8 +5,10 @@ extends CharacterBody2D
 
 signal hurt
 signal jumped
-signal wall_jumped(away: float)
-signal dashed
+## A piece of weight leaves from `at`. The world turns it into a Marrow.
+signal kicked(at: Vector2)
+signal reached_for_weight
+signal weight_changed
 signal climbed
 ## `speed` is the fall speed at impact.
 signal landed(speed: float)
@@ -14,10 +16,11 @@ signal respawned
 signal unlocked(ability: Ability)
 signal stepped(at: Vector2, floor_body: Object)
 
-enum State { IDLE, RUN, RISE, FALL, BRAKE, DASH, WALL }
-enum Ability { BRAKE, DASH, CLAWS }
+enum State { IDLE, RUN, RISE, FALL, BRAKE, KICK }
+enum Ability { BRAKE, KICK }
 
 const HALF_HEIGHT := 7.0
+const MAX_WEIGHT := 3
 
 @export_group("Run")
 @export var run_speed := 130.0
@@ -52,21 +55,20 @@ const HALF_HEIGHT := 7.0
 @export var brake_fall_speed := 45.0
 @export var brake_decel := 2400.0
 
-@export_group("Dash")
-@export var dash_speed := 420.0
-@export var dash_time := 0.2
-@export var dash_buffer := 0.08
-## Fire stays harmless for this long after a dash.
-@export var dodge_grace := 0.05
-@export var respawn_grace := 0.3
+@export_group("Weight")
+@export var kick_speed := 270.0
+@export var kick_pose := 0.15
+## Share of gravity and fall speed left once every piece is gone.
+@export var light_gravity := 0.65
+@export var light_fall := 0.6
+## At full weight, landing this fast breaks weak floors.
+@export var smash_speed := 300.0
+## Wind cannot lift the kiwi faster than this.
+@export var wind_lift := 170.0
 
-@export_group("Claws")
-@export var slide_speed := 70.0
-@export var wall_jump := Vector2(180, -270)
-## Steering pauses this long, so a wall jump always leaves the wall.
-@export var wall_jump_lock := 0.15
-## A wall this close still counts.
-@export var wall_reach := 3.0
+@export_group("Retry")
+## Fire stays harmless for this long after a retry.
+@export var respawn_grace := 0.3
 
 ## 0 near the surface, 1 at the bottom. The world sets this from depth.
 var flight := 0.0
@@ -74,66 +76,49 @@ var state := State.IDLE
 var facing := 1.0
 var abilities: Dictionary[Ability, bool] = {}
 var brake_left := 0.0
-var dash_ready := false
+## Pieces of weight still carried.
+var weight := MAX_WEIGHT
+## Wind zones add to this every frame. It is spent on the next move.
+var wind := Vector2.ZERO
 
 var _coyote := 0.0
 var _buffer := 0.0
-var _dashing := 0.0
+var _kicking := 0.0
 var _jumping := false
 var _stride := 0.0
 var _untouchable := 0.0
 var _air_time := 0.0
-var _dash_buffer := 0.0
-var _steer_lock := 0.0
-# The same wall cannot be used twice in a row, so one wall is no ladder.
-var _last_wall := 0.0
 
 
 func _physics_process(delta: float) -> void:
 	var axis := Input.get_axis("move_left", "move_right")
-	if axis != 0.0 and _dashing <= 0.0:
+	if axis != 0.0:
 		facing = signf(axis)
 
 	_coyote -= delta
 	_buffer -= delta
 	_untouchable -= delta
 	_air_time += delta
-	_dash_buffer -= delta
-	_steer_lock -= delta
+	_kicking -= delta
 	if is_on_floor():
-		_last_wall = 0.0
 		_air_time = 0.0
 		_coyote = coyote_time
 		_jumping = false
-		refresh_air_moves()
+		brake_left = brake_time
 	if Input.is_action_just_pressed("jump"):
 		_buffer = jump_buffer
 
-	if Input.is_action_just_pressed("dash"):
-		_dash_buffer = dash_buffer
-
-	if _wants_dash():
-		dash_ready = false
-		_dash_buffer = 0.0
-		_steer_lock = 0.0
-		_dashing = dash_time
-		_untouchable = dash_time + dodge_grace
-		_coyote = 0.0
-		_jumping = false
-		dashed.emit()
-
 	var braking := false
-	var side := wall_side()
-	if _dashing > 0.0:
-		_dash(delta)
+	_steer(axis, delta)
+	if _buffer > 0.0 and _coyote > 0.0:
+		_jump()
+	elif _wants_kick():
+		_kick()
 	else:
-		_steer(axis, delta)
-		if _buffer > 0.0 and _coyote > 0.0:
-			_jump()
-		elif _buffer > 0.0 and side != 0.0 and side != _last_wall:
-			_jump_off_wall(side)
-		else:
-			braking = _fall(delta)
+		braking = _fall(delta)
+	if is_on_floor() and Input.is_action_just_pressed("kick"):
+		reached_for_weight.emit()
+	wind = Vector2.ZERO
 
 	_slip_past_corner(delta)
 	var x_before := position.x
@@ -141,30 +126,16 @@ func _physics_process(delta: float) -> void:
 	var was_airborne := not is_on_floor()
 	move_and_slide()
 	if was_airborne and is_on_floor():
-		landed.emit(fall_speed)
-	if is_on_wall() and not _climb_ledge(axis):
-		_dashing = 0.0
+		_land(fall_speed)
+	if is_on_wall():
+		_climb_ledge(axis)
 	_update_state(braking)
 	_touch_floor(absf(position.x - x_before))
 
 
-## Which side has a wall the claws can use: -1, 1, or 0 for none.
-func wall_side() -> float:
-	if not has(Ability.CLAWS) or is_on_floor():
-		return 0.0
-	for side: float in [facing, -facing]:
-		if test_move(global_transform, Vector2(side * wall_reach, 0.0)):
-			return side
-	return 0.0
-
-
-## True while dashing. Fire respects this; thorns do not.
+## True just after a retry. Fire respects this; thorns do not.
 func is_untouchable() -> bool:
 	return _untouchable > 0.0
-
-
-func needs_refresh() -> bool:
-	return not dash_ready or brake_left < brake_time
 
 
 func has(ability: Ability) -> bool:
@@ -175,7 +146,7 @@ func unlock(ability: Ability) -> void:
 	if has(ability):
 		return
 	abilities[ability] = true
-	refresh_air_moves()
+	brake_left = brake_time
 	unlocked.emit(ability)
 
 
@@ -186,43 +157,59 @@ func respawn(at: Vector2) -> void:
 	state = State.IDLE
 	_coyote = 0.0
 	_buffer = 0.0
-	_dashing = 0.0
+	_kicking = 0.0
 	_untouchable = respawn_grace
-	_dash_buffer = 0.0
-	_steer_lock = 0.0
-	_last_wall = 0.0
+	wind = Vector2.ZERO
 	_jumping = false
-	refresh_air_moves()
+	brake_left = brake_time
+	set_weight(MAX_WEIGHT)
 	reset_physics_interpolation()
 	respawned.emit()
 
 
-func refresh_air_moves() -> void:
-	brake_left = brake_time
-	dash_ready = true
+func set_weight(value: int) -> void:
+	value = clampi(value, 0, MAX_WEIGHT)
+	if value != weight:
+		weight = value
+		weight_changed.emit()
 
 
-func _wants_dash() -> bool:
-	return (_dash_buffer > 0.0 and has(Ability.DASH)
-			and dash_ready and _dashing <= 0.0 and not is_on_floor())
+## 0 at full weight, 1 with nothing left to give.
+func lightness() -> float:
+	return 1.0 - float(weight) / MAX_WEIGHT
 
 
-func _dash(delta: float) -> void:
-	_dashing -= delta
-	velocity = Vector2(facing * dash_speed, 0.0)
-	if _dashing <= 0.0:
-		velocity.x = facing * _by_depth(air_speed)
+func _wants_kick() -> bool:
+	return (Input.is_action_just_pressed("kick") and has(Ability.KICK)
+			and weight > 0 and not is_on_floor())
+
+
+## Trades one piece of weight for a burst upward.
+func _kick() -> void:
+	set_weight(weight - 1)
+	velocity.y = -kick_speed
+	_coyote = 0.0
+	_jumping = false
+	_kicking = kick_pose
+	kicked.emit(global_position)
+
+
+func _land(speed: float) -> void:
+	landed.emit(speed)
+	var floor_body := _floor_body()
+	if floor_body is WeakFloor and weight == MAX_WEIGHT and speed >= smash_speed:
+		floor_body.smash()
+		velocity.y = speed
 
 
 func _steer(axis: float, delta: float) -> void:
-	if _steer_lock > 0.0:
-		return
 	if is_on_floor():
 		var rate := ground_accel if axis != 0.0 else ground_friction
 		velocity.x = move_toward(velocity.x, axis * run_speed, rate * delta)
 	else:
 		velocity.x = move_toward(
-				velocity.x, axis * _by_depth(air_speed), _by_depth(air_accel) * delta)
+				velocity.x, axis * _by_depth(air_speed) + wind.x * lightness(),
+				_by_depth(air_accel) * delta)
 
 
 func _jump() -> void:
@@ -234,16 +221,6 @@ func _jump() -> void:
 	# A buffered tap that was already released is still a short hop.
 	if not Input.is_action_pressed("jump"):
 		_cut_jump()
-
-
-func _jump_off_wall(side: float) -> void:
-	velocity = Vector2(-side * wall_jump.x, wall_jump.y)
-	facing = -side
-	_last_wall = side
-	_steer_lock = wall_jump_lock
-	_buffer = 0.0
-	_jumping = true
-	wall_jumped.emit(-side)
 
 
 func _cut_jump() -> void:
@@ -264,11 +241,10 @@ func _fall(delta: float) -> bool:
 	var gravity := rise_gravity if velocity.y < 0.0 else fall_gravity
 	if _jumping and absf(velocity.y) < apex_speed:
 		gravity *= apex_gravity
-	var limit := _by_depth(max_fall)
-	if _is_sliding():
-		velocity.y = move_toward(velocity.y, slide_speed,
-				(fall_gravity if velocity.y < slide_speed else brake_decel) * delta)
-		return false
+	gravity *= lerpf(1.0, light_gravity, lightness())
+	var limit := _by_depth(max_fall) * lerpf(1.0, light_fall, lightness())
+	if velocity.y > -wind_lift:
+		velocity.y += wind.y * lightness() * delta
 	if velocity.y > 0.0 and Input.is_action_pressed("dive"):
 		gravity *= dive
 		limit *= dive
@@ -278,13 +254,6 @@ func _fall(delta: float) -> bool:
 	else:
 		velocity.y = minf(velocity.y + gravity * delta, limit)
 	return false
-
-
-## Leaning into a wall while falling slows the fall. Diving lets go.
-func _is_sliding() -> bool:
-	var axis := signf(Input.get_axis("move_left", "move_right"))
-	return (velocity.y > 0.0 and axis != 0.0 and wall_side() == axis
-			and not Input.is_action_pressed("dive"))
 
 
 ## Shifts a rising kiwi sideways when it would only clip a corner.
@@ -302,23 +271,21 @@ func _slip_past_corner(delta: float) -> void:
 
 
 ## Pulls the kiwi onto a ledge it barely missed.
-func _climb_ledge(axis: float) -> bool:
+func _climb_ledge(axis: float) -> void:
 	var into := -signf(get_wall_normal().x)
-	var pushing := into == facing if _dashing > 0.0 else into == signf(axis)
+	var pushing := into == signf(axis)
 	# The short wait lets the kiwi step off a ledge and steer back under it.
 	if not pushing or is_on_floor() or velocity.y < 0.0 or _air_time < 0.2:
-		return false
+		return
 	for lift in range(1, climb_height + 1):
 		var up := Vector2(0.0, -lift)
 		if test_move(global_transform, up):
-			return false
+			return
 		if not test_move(global_transform.translated(up), Vector2(into * 3.0, 0.0)):
 			position += Vector2(into * 3.0, -lift)
 			velocity = Vector2(into * run_speed, 0.0)
-			_dashing = 0.0
 			climbed.emit()
-			return true
-	return false
+			return
 
 
 func _by_depth(limits: Vector2) -> float:
@@ -326,14 +293,12 @@ func _by_depth(limits: Vector2) -> float:
 
 
 func _update_state(braking: bool) -> void:
-	if _dashing > 0.0:
-		state = State.DASH
-	elif is_on_floor():
+	if is_on_floor():
 		state = State.RUN if absf(velocity.x) > 5.0 else State.IDLE
 	elif braking:
 		state = State.BRAKE
-	elif _is_sliding():
-		state = State.WALL
+	elif _kicking > 0.0:
+		state = State.KICK
 	else:
 		state = State.RISE if velocity.y < 0.0 else State.FALL
 
@@ -342,13 +307,17 @@ func _touch_floor(distance: float) -> void:
 	if not is_on_floor():
 		return
 	_stride += distance
+	var floor_body := _floor_body()
+	if floor_body is Crumble:
+		floor_body.crumble()
+	if _stride >= 9.0 and floor_body:
+		_stride = 0.0
+		stepped.emit(global_position + Vector2(0, HALF_HEIGHT), floor_body)
+
+
+func _floor_body() -> Object:
 	for i in get_slide_collision_count():
 		var hit := get_slide_collision(i)
 		if hit.get_normal().y < -0.7:
-			var floor_body := hit.get_collider()
-			if floor_body is Crumble:
-				floor_body.crumble()
-			if _stride >= 9.0:
-				_stride = 0.0
-				stepped.emit(global_position + Vector2(0, HALF_HEIGHT), floor_body)
-			return
+			return hit.get_collider()
+	return null

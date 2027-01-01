@@ -1,7 +1,7 @@
 @tool
 class_name Thorns
 extends Area2D
-## Hazard strip. Always hurts, even mid-dash. Its origin is the top-left corner.
+## Hazard strip. Always hurts. Weight left on top makes a safe step. Its origin is the top-left corner.
 
 const SPIKE := 10.0
 const INSET := Vector2(3, 4)

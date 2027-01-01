@@ -1,0 +1,47 @@
+class_name Marrow
+extends CharacterBody2D
+## A piece of weight the kiwi kicked away. It falls, lands hard, and stays.
+## Solid only from above, so the kiwi can never be trapped by its own weight.
+
+signal struck
+
+const COLOUR := Color("f3e6c8")
+const START_SPEED := 300.0
+const MAX_SPEED := 620.0
+const PULL := 1400.0
+
+var _resting := false
+
+
+func _ready() -> void:
+	velocity.y = START_SPEED
+
+
+func _physics_process(delta: float) -> void:
+	# Keep falling even at rest, in case the floor below gives way.
+	velocity.y = minf(velocity.y + PULL * delta, MAX_SPEED)
+	var hit := move_and_collide(Vector2(0.0, velocity.y * delta))
+	if not hit:
+		_resting = _resting and velocity.y < 60.0
+		return
+	velocity.y = 0.0
+	var floor_body := hit.get_collider()
+	if floor_body is WeakFloor:
+		floor_body.smash()
+		struck.emit()
+		queue_free()
+		return
+	if floor_body is Crumble:
+		floor_body.crumble()
+	if not _resting:
+		_resting = true
+		struck.emit()
+
+
+func _draw() -> void:
+	# A smooth pale stone. Keep it plain: the player should wonder what it is.
+	draw_colored_polygon([
+		Vector2(-6, 7), Vector2(-7, 1), Vector2(-5, -6), Vector2(5, -7),
+		Vector2(7, -1), Vector2(6, 7),
+	], COLOUR)
+	draw_line(Vector2(-3, 3), Vector2(3, 4), Color("c9b48c"), 1.5)

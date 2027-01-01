@@ -19,7 +19,8 @@ picks it up by itself. Until then it draws simple shapes.
 - Feet touch the **bottom edge**, centred on x = 16.
 - The hitbox is 12 wide and 14 tall, up from the bottom centre. Keep the body
   close to that. The beak and wings may stick out.
-- The game already adds squash, stretch, dust and a dash trail.
+- The game already adds squash, stretch and dust. It also draws three small marks
+  about 31 px above the feet, so keep the top rows of the frame clear.
 
 | Animation | When | Loop | Frames |
 |---|---|---|---|
@@ -28,8 +29,7 @@ picks it up by itself. Until then it draws simple shapes.
 | `jump` | rising | no | 2 |
 | `fall` | falling | yes | 2 |
 | `brake` | small wings beat hard to slow a fall, 0.7 s at most | yes | 3 |
-| `dash` | level burst, 0.2 s | no | 2 |
-| `wall` | clinging to a wall on its right, sliding down | yes | 2 |
+| `kick` | strong downward kick in mid-air, 0.15 s | no | 2 |
 
 Frame counts are suggestions. Missing animations fall back to a similar one, so
 `idle` alone is enough to start.
@@ -44,13 +44,17 @@ Sizes are in pixels.
 | Ground | 16 x 16 tiles | some tops have a 4 px layer of dust |
 | Thorns | 10 wide, 14 tall, repeats sideways | **never gold**; always hurts |
 | Crumbling ledge | 50 to 60 wide, 16 tall | cracked; needs a shaking look |
-| Flame jet | 24 to 30 wide, about 110 tall; also flat, 16 tall | gold; off, warning, on |
+| Flame jet | 24 to 80 wide, 110 to 140 tall; also flat, 16 tall | gold; off, warning, on, choked |
 | Wisp | 16 x 16 | gold |
 | Cinder | 18 x 18 | gold rim, dark core |
-| Mote | 12 x 16 | pale blue |
+| Weight | 12 x 14, stands on its base | a smooth, pale, plain stone; keep it ambiguous |
+| Weak floor | 100 wide, 16 tall | looks breakable; whole and broken |
+| Plate | 36 x 5 | steel blue; up and pressed |
+| Door | 16 wide, 216 tall, repeats downward | same blue as its plate; shut and open |
+| Wind | any size | faint streaks, readable on dark red |
 | Feather | 10 x 24 | cream |
 | Nest | 18 x 10 | resting and awake |
 | Gate | 44 x 52 | closed |
 
-**Colour rule:** gold means a dash passes through it. Nothing else dangerous may
+**Colour rule:** gold means a kicked weight puts it out. Nothing else dangerous may
 be gold.

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/plate.gd" id="1_u60wi"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2x0a8"]
+size = Vector2(36, 8)
+
+[node name="Plate" type="Area2D" unique_id=151623357]
+collision_layer = 0
+collision_mask = 6
+script = ExtResource("1_u60wi")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=998742945]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_2x0a8")
