@@ -55,11 +55,14 @@ Claude sets these when placing the scene.
 
 ## Feather cursor
 
-The mouse arrow is now a feather resting in a small cup. It swings round the end of its stem to point away
-from the kiwi. Simple shapes stand in for now. To replace them, add one file; no code changes are needed.
+The mouse arrow is a feather. In play its stem rests in a small cup, and both swing round the end of the stem
+to point away from the kiwi. In menus the cup is gone and the feather stays still, leaning up and to the
+right, and its tip is what clicks. Simple shapes stand in for now. To replace them, add both files below; no
+code changes are needed.
 
-- `art/cursor/feather.png`, transparent, 48 x 32, one still image.
-- Draw the feather pointing **right**, with the cup behind the stem on the left.
-- The end of the stem goes exactly at pixel (8, 16). That is the pivot and the point that clicks.
-- It is drawn at the same pixel size as the kiwi and turned smoothly in code, so please don't draw rotations.
-- It needs a dark outline, because it crosses pale sky, deep red and cream flames.
+- `art/cursor/feather.png`: the feather and stem only.
+- `art/cursor/cup.png`: the cup only, behind the stem on the left.
+- Each is transparent, 32 x 24, one still image. They are drawn on top of each other, so keep them lined up.
+- Draw the feather pointing **right**. The stem ends at pixel (6, 12), the pivot. The tip is at (24, 12).
+- They are drawn at the same pixel size as the kiwi and turned in code, so please don't draw rotations.
+- They need a dark outline, because they cross pale sky, deep red and cream flames.

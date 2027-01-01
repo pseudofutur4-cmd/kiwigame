@@ -36,33 +36,50 @@ func _mouse(at: Vector2) -> void:
 	await _frames(60)
 
 
-## The stem stays on the mouse while the feather points away from the kiwi.
+## In play the stem stays on the mouse while the feather points away from the
+## kiwi. In menus the tip is on the mouse, and nothing turns.
 func _feather() -> void:
 	await _start()
 	var cursor: FeatherCursor = game.get_node("FeatherCursor")
 	_check(not cursor.visible, "the feather waits for the mouse")
-	for paused: bool in [false, true]:
+	await _still_pointer(cursor, "on the title")
+	await game._begin()
+	for round_trip in 2:
 		var kiwi := game.world.kiwi
 		var at := kiwi.get_canvas_transform() * kiwi.global_position
+		var wrong: Array[String] = []
 		for way in 8:
 			var out := Vector2.from_angle(TAU * way / 8.0)
 			await _mouse(at + out * 60.0)
-			var off := absf(angle_difference(cursor.angle, out.angle()))
+			# The mouse pans the view too, so see where the kiwi is now.
+			var away := at + out * 60.0 - kiwi.get_global_transform_with_canvas().origin
+			var off := absf(angle_difference(cursor.angle, away.angle()))
 			if not cursor.visible or off > 0.05 or cursor._drawing.position.distance_to(at + out * 60.0) > 0.1:
-				_check(false, "feather at %d degrees is %.2f off" % [45 * way, off])
-		_check(true, "the feather points away from the kiwi all round%s" % [", even when paused" if paused else ""])
-		if not paused:
-			# Not with Enter: the mouse may be resting on another choice.
-			await game._begin()
-			await _frames(30)
+				wrong.append("%d degrees is %.2f off" % [45 * way, off])
+		_check(wrong.is_empty(), "the feather points away from the kiwi all round %s" % [wrong])
+		if round_trip == 0:
 			await _key(KEY_ESCAPE)
 			await _frames(30)
 			_check(get_tree().paused, "the game is paused")
+			await _still_pointer(cursor, "when paused")
+			await _key(KEY_ESCAPE)
+			await _frames(30)
+			_check(not get_tree().paused, "and goes on, with the feather turning again")
 	await _button(JOY_BUTTON_DPAD_DOWN)
 	_check(not cursor.visible, "a controller puts the feather away")
 	await _mouse(Vector2(300, 200))
 	_check(cursor.visible, "and the mouse brings it back")
 	get_tree().paused = false
+
+
+func _still_pointer(cursor: FeatherCursor, where: String) -> void:
+	var steady := true
+	for at: Vector2 in [Vector2(20, 20), Vector2(700, 40), Vector2(600, 390), Vector2(90, 300)]:
+		await _mouse(at)
+		var tip := cursor._drawing.to_global(FeatherCursor.SHAPE_TIP * FeatherCursor.SHAPE_SCALE)
+		if tip.distance_to(at) > 0.1 or absf(cursor._drawing.rotation - FeatherCursor.MENU_ANGLE) > 0.001:
+			steady = false
+	_check(steady, "the feather is a still pointer %s" % where)
 
 
 func _wipe() -> void:
