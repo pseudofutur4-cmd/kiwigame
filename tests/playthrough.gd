@@ -498,6 +498,13 @@ func _art() -> void:
 	_shows(visual, &"idle", "standing")
 	var bottom := visual.sprite.to_global(Vector2(0, visual.sprite.offset.y + 16)).y
 	_check(absf(bottom) < 0.6, "frame bottom sits on the floor (%.2f)" % bottom)
+	kiwi.set_weight(0)
+	await _frames(60)
+	bottom = visual.sprite.to_global(Vector2(0, visual.sprite.offset.y + 16)).y
+	_check(visual.sprite.scale.x < 0.8 and absf(bottom) < 0.6, "an empty kiwi thins but stays grounded")
+	kiwi.set_weight(Kiwi.MAX_WEIGHT)
+	await _frames(60)
+	_check(visual.sprite.scale.x > 0.99, "weight taken back fills it out again")
 	Input.action_press("move_left")
 	await _frames(12)
 	_shows(visual, &"run", "running")

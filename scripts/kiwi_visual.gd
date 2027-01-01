@@ -18,6 +18,11 @@ const FALLBACK: Dictionary[StringName, StringName] = {
 	&"brake": &"fall", &"kick": &"jump",
 }
 
+const PALE := preload("res://scripts/kiwi_pale.gdshader")
+## Look of a kiwi with no weight left.
+const EMPTY_SCALE := Vector2(0.78, 0.88)
+const EMPTY_PALENESS := 0.6
+
 const BODY := Color("a97b4e")
 const BEAK := Color("e8d3a2")
 const EYE := Color("1b1412")
@@ -27,6 +32,7 @@ var sprite: AnimatedSprite2D
 
 var _time := 0.0
 var _squash := Vector2.ONE
+var _lightness := 0.0
 
 @onready var kiwi: Kiwi = get_parent()
 
@@ -49,8 +55,10 @@ func _process(delta: float) -> void:
 	_time += delta
 	_squash = _squash.lerp(Vector2.ONE, 1.0 - exp(-12.0 * delta))
 	scale = _squash * Vector2(kiwi.facing, 1.0)
+	_lightness = lerpf(_lightness, kiwi.lightness(), 1.0 - exp(-10.0 * delta))
 	if sprite:
 		_play(ANIMATIONS[kiwi.state])
+		_show_lightness()
 		return
 	var tilt := 0.0
 	match kiwi.state:
@@ -73,6 +81,9 @@ func use_frames(frames: SpriteFrames) -> void:
 		sprite = AnimatedSprite2D.new()
 		sprite.sprite_frames = frames
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var pale := ShaderMaterial.new()
+		pale.shader = PALE
+		sprite.material = pale
 		rotation = 0.0
 		add_child(sprite)
 		_play(&"idle")
@@ -91,6 +102,12 @@ func _play(title: StringName) -> void:
 	sprite.offset.y = -frames.get_frame_texture(title, 0).get_height() / 2.0
 
 
+## Thins from the feet up, so the kiwi stays on the ground. The hitbox never changes.
+func _show_lightness() -> void:
+	sprite.scale = Vector2.ONE.lerp(EMPTY_SCALE, _lightness)
+	sprite.material.set_shader_parameter("paleness", EMPTY_PALENESS * _lightness)
+
+
 func _on_landed(speed: float) -> void:
 	var weight := clampf(speed / 400.0, 0.0, 1.0)
 	_squash = Vector2(1.0 + 0.4 * weight, 1.0 - 0.35 * weight)
@@ -98,6 +115,7 @@ func _on_landed(speed: float) -> void:
 
 func _on_respawned() -> void:
 	_squash = Vector2.ONE
+	_lightness = 0.0
 	rotation = 0.0
 	show()
 
