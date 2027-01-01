@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/dust_tracks.gd" id="16_rup4s"]
 [ext_resource type="PackedScene" path="res://scenes/kiwi.tscn" id="17_4kbfs"]
 [ext_resource type="Script" path="res://scripts/game_camera.gd" id="18_f17e3"]
+[ext_resource type="PackedScene" path="res://art/tutorial/tutorial.tscn" id="90_vista"]
 
 [node name="World" type="Node2D" unique_id=2018054807 node_paths=PackedStringArray("first_landing")]
 script = ExtResource("1_lakw3")
@@ -612,6 +613,10 @@ dusty = true
 position = Vector2(320, 8300)
 color = Color(1, 0.6039216, 0.2901961, 1)
 polygon = PackedVector2Array(-22, 0, -22, -34, 0, -52, 22, -34, 22, 0, 1, 0, 1, -48, -1, -48, -1, 0)
+
+[node name="TutorialVista" parent="." instance=ExtResource("90_vista")]
+process_priority = 100
+physics_interpolation_mode = 2
 
 [node name="Checkpoints" type="Node2D" parent="." unique_id=1015766246]
 
