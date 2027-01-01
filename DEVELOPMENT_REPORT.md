@@ -40,7 +40,7 @@ uses plain shapes, there is no sound, and **no person has judged how it feels ye
 - Hints moved off the trees and have a darker outline.
 - The camera looks further ahead near the edge, opening onto the valley.
 - The view is 50% closer everywhere. The mouse pans it a little, and holding dive while standing looks down.
-- The mouse arrow is a feather that swings round its stem to point away from the kiwi. In menus it is a still pointer.
+- The mouse arrow is Codex's feather, which swings round its stem to point away from the kiwi. In menus it is a still pointer.
 - "Leap." appears only if the player hesitates there.
 - Terrain and artwork were not changed.
 
@@ -84,7 +84,7 @@ All pass on the final code.
 | Test | Result |
 | --- | --- |
 | Movement, nests, camera, dangers, rooms, weight, art | 169 checks |
-| Menus, saving, damaged saves, remapping, controller, mouse | 84 checks |
+| Menus, saving, damaged saves, remapping, controller, mouse | 85 checks |
 | Random play from all 22 nests | 14 runs in all, 4 of them on near-final code. None got stuck or left the world |
 | Movement, route and weight at 30, 144 and 240 fps | Pass |
 

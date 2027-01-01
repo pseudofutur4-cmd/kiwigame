@@ -42,6 +42,11 @@ func _feather() -> void:
 	await _start()
 	var cursor: FeatherCursor = game.get_node("FeatherCursor")
 	_check(not cursor.visible, "the feather waits for the mouse")
+	var feather := cursor._feather.get_image().get_used_rect()
+	var cup := cursor._cup.get_image().get_used_rect()
+	_check(feather.has_point(Vector2i(FeatherCursor.STEM) * FeatherCursor.DETAIL) and cup.size.x > 0 and cup.end.x < feather.end.x - 40
+			and feather.merge(cup).size == FeatherCursor.ART.get_image().get_used_rect().size * FeatherCursor.DETAIL,
+			"the feather and its cup come apart whole %s %s" % [feather, cup])
 	await _still_pointer(cursor, "on the title")
 	await game._begin()
 	for round_trip in 2:
@@ -76,8 +81,9 @@ func _still_pointer(cursor: FeatherCursor, where: String) -> void:
 	var steady := true
 	for at: Vector2 in [Vector2(20, 20), Vector2(700, 40), Vector2(600, 390), Vector2(90, 300)]:
 		await _mouse(at)
-		var tip := cursor._drawing.to_global(FeatherCursor.SHAPE_TIP * FeatherCursor.SHAPE_SCALE)
-		if tip.distance_to(at) > 0.1 or absf(cursor._drawing.rotation - FeatherCursor.MENU_ANGLE) > 0.001:
+		var tip := cursor._drawing.to_global(cursor.tip)
+		var lean := (tip - cursor._drawing.position).angle()
+		if tip.distance_to(at) > 0.1 or absf(lean - FeatherCursor.MENU_ANGLE) > 0.001:
 			steady = false
 	_check(steady, "the feather is a still pointer %s" % where)
 
