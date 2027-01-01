@@ -26,6 +26,8 @@ const MAX_WEIGHT := 3
 @export var run_speed := 130.0
 @export var ground_accel := 1100.0
 @export var ground_friction := 1500.0
+## Used while running against the current motion, for crisp turns.
+@export var ground_turn := 2200.0
 
 @export_group("Jump")
 @export var jump_speed := 289.0
@@ -72,6 +74,8 @@ const MAX_WEIGHT := 3
 
 ## 0 near the surface, 1 at the bottom. The world sets this from depth.
 var flight := 0.0
+## True on the cliff, where a kiwi left alone cannot keep still.
+var restless := true
 var state := State.IDLE
 var facing := 1.0
 var abilities: Dictionary[Ability, bool] = {}
@@ -91,9 +95,10 @@ var _air_time := 0.0
 
 
 func _physics_process(delta: float) -> void:
-	var axis := Input.get_axis("move_left", "move_right")
+	# Sticks give full speed too, so a jump always covers the same ground.
+	var axis := signf(Input.get_axis("move_left", "move_right"))
 	if axis != 0.0:
-		facing = signf(axis)
+		facing = axis
 
 	_coyote -= delta
 	_buffer -= delta
@@ -187,7 +192,8 @@ func _wants_kick() -> bool:
 ## Trades one piece of weight for a burst upward.
 func _kick() -> void:
 	set_weight(weight - 1)
-	velocity.y = -kick_speed
+	# A kick never slows a kiwi that is already rising faster.
+	velocity.y = minf(velocity.y, -kick_speed)
 	_coyote = 0.0
 	_jumping = false
 	_kicking = kick_pose
@@ -197,14 +203,19 @@ func _kick() -> void:
 func _land(speed: float) -> void:
 	landed.emit(speed)
 	var floor_body := _floor_body()
-	if floor_body is WeakFloor and weight == MAX_WEIGHT and speed >= smash_speed:
-		floor_body.smash()
-		velocity.y = speed
+	if floor_body is WeakFloor:
+		if weight == MAX_WEIGHT and speed >= smash_speed:
+			floor_body.smash()
+			velocity.y = speed
+		else:
+			floor_body.knock()
 
 
 func _steer(axis: float, delta: float) -> void:
 	if is_on_floor():
 		var rate := ground_accel if axis != 0.0 else ground_friction
+		if axis * velocity.x < 0.0:
+			rate = ground_turn
 		velocity.x = move_toward(velocity.x, axis * run_speed, rate * delta)
 	else:
 		velocity.x = move_toward(

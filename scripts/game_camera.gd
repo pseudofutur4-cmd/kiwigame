@@ -4,6 +4,9 @@ extends Camera2D
 
 const SHAFT_X := 320.0
 const FALL_LOOK := 60.0
+## How far ahead to look on the cliff, and at its edge, where the valley opens.
+const LEAD := 40.0
+const EDGE_LEAD := 150.0
 
 @export var kiwi: Kiwi
 @export var left_limit := -1240.0
@@ -20,7 +23,7 @@ func snap() -> void:
 
 ## Brief jolt of up to `strength` pixels.
 func shake(strength: float) -> void:
-	_shake = maxf(_shake, strength)
+	_shake = maxf(_shake, strength * Settings.shake_scale())
 
 
 func _physics_process(delta: float) -> void:
@@ -39,7 +42,8 @@ func _depth() -> float:
 
 func _goal() -> Vector2:
 	var half_width := get_viewport_rect().size.x / 2.0
-	var cliff_x := maxf(kiwi.position.x + 40.0, left_limit + half_width)
+	var lead := lerpf(LEAD, EDGE_LEAD, smoothstep(-320.0, -40.0, kiwi.position.x))
+	var cliff_x := maxf(kiwi.position.x + lead, left_limit + half_width)
 	return Vector2(
 			lerpf(cliff_x, SHAFT_X, _depth()),
 			kiwi.position.y + lerpf(-40.0, 100.0, _depth()) + _look)

@@ -23,6 +23,13 @@ const PALE := preload("res://scripts/kiwi_pale.gdshader")
 const EMPTY_SCALE := Vector2(0.78, 0.88)
 const EMPTY_PALENESS := 0.6
 
+## The run loop was drawn for a slower step. This matches feet to ground.
+const RUN_PACE := 1.35
+## Left alone on the cliff, the kiwi practises: a hop with its wings out.
+const PRACTICE_WAIT := 4.5
+const PRACTICE_TIME := 0.5
+const PRACTICE_HEIGHT := 7.0
+
 const BODY := Color("a97b4e")
 const BEAK := Color("e8d3a2")
 const EYE := Color("1b1412")
@@ -33,6 +40,7 @@ var sprite: AnimatedSprite2D
 var _time := 0.0
 var _squash := Vector2.ONE
 var _lightness := 0.0
+var _still := 0.0
 
 @onready var kiwi: Kiwi = get_parent()
 
@@ -40,10 +48,10 @@ var _lightness := 0.0
 func _ready() -> void:
 	# Squash and stretch from the feet, so the kiwi never leaves the floor.
 	position.y = Kiwi.HALF_HEIGHT
-	kiwi.jumped.connect(func() -> void: _squash = Vector2(0.75, 1.3))
-	kiwi.kicked.connect(func(_at: Vector2) -> void: _squash = Vector2(0.65, 1.45))
+	kiwi.jumped.connect(func() -> void: _squeeze(Vector2(0.75, 1.3)))
+	kiwi.kicked.connect(func(_at: Vector2) -> void: _squeeze(Vector2(0.65, 1.45)))
 	kiwi.weight_changed.connect(queue_redraw)
-	kiwi.climbed.connect(func() -> void: _squash = Vector2(0.85, 1.15))
+	kiwi.climbed.connect(func() -> void: _squeeze(Vector2(0.85, 1.15)))
 	kiwi.landed.connect(_on_landed)
 	kiwi.hurt.connect(hide)
 	kiwi.respawned.connect(_on_respawned)
@@ -57,7 +65,8 @@ func _process(delta: float) -> void:
 	scale = _squash * Vector2(kiwi.facing, 1.0)
 	_lightness = lerpf(_lightness, kiwi.lightness(), 1.0 - exp(-10.0 * delta))
 	if sprite:
-		_play(ANIMATIONS[kiwi.state])
+		_play(&"fall" if _practise(delta) else ANIMATIONS[kiwi.state])
+		sprite.speed_scale = RUN_PACE if kiwi.state == Kiwi.State.RUN else 1.0
 		_show_lightness()
 		return
 	var tilt := 0.0
@@ -70,6 +79,23 @@ func _process(delta: float) -> void:
 			tilt = -0.4
 	rotation = lerp_angle(rotation, tilt * kiwi.facing, 1.0 - exp(-14.0 * delta))
 	queue_redraw()
+
+
+## Returns true while the kiwi is in the air of its own small hop. The hitbox
+## stays on the ground, and any real move ends it.
+func _practise(delta: float) -> bool:
+	_still = _still + delta if kiwi.restless and kiwi.state == Kiwi.State.IDLE else 0.0
+	var t := (_still - PRACTICE_WAIT) / PRACTICE_TIME
+	if t >= 1.0:
+		_still = 0.0
+		_squeeze(Vector2(1.2, 0.8))
+	var hopping := t > 0.0 and t < 1.0
+	position.y = Kiwi.HALF_HEIGHT - (4.0 * t * (1.0 - t) * PRACTICE_HEIGHT if hopping else 0.0)
+	return hopping
+
+
+func _squeeze(amount: Vector2) -> void:
+	_squash = Vector2.ONE.lerp(amount, 0.35) if Settings.reduced_motion else amount
 
 
 ## Switches to sprites, or back to shapes when `frames` is null.
@@ -110,12 +136,12 @@ func _show_lightness() -> void:
 
 func _on_landed(speed: float) -> void:
 	var weight := clampf(speed / 400.0, 0.0, 1.0)
-	_squash = Vector2(1.0 + 0.4 * weight, 1.0 - 0.35 * weight)
+	_squeeze(Vector2(1.0 + 0.4 * weight, 1.0 - 0.35 * weight))
 
 
 func _on_respawned() -> void:
 	_squash = Vector2.ONE
-	_lightness = 0.0
+	_lightness = kiwi.lightness()
 	rotation = 0.0
 	show()
 

@@ -271,7 +271,8 @@ func _needs(what: String, from: Vector2, to: Vector2, opt: Dictionary) -> void:
 
 ## Steers to `to` (feet position). Options: via (points to pass first), jump
 ## (x to jump at), brake (hold it, below brake_y if given), kicks (how many, each at
-## the top of a rise, past kick_x if given), dive, take (the piece
+## the top of a rise, past kick_x if given), dive, wary (jets
+## to slow down for), take (the piece
 ## lying there), hop (jump at once), calm (flame jet to wait for), slack (height allowed on landing), expect_miss, quiet.
 func _leg(label: String, to: Vector2, opt := {}) -> bool:
 	var via: Array = opt.get("via", []).duplicate()
@@ -303,7 +304,10 @@ func _leg(label: String, to: Vector2, opt := {}) -> bool:
 			Input.action_press("jump")
 		elif kiwi.velocity.y >= 0 and jumped and not kiwi.is_on_floor():
 			_hold("jump", false)
-		_hold("brake", opt.get("brake", false) and via.is_empty()
+		var wary := false
+		for jet: FlameJet in opt.get("wary", []):
+			wary = wary or _jet_ahead(jet, feet)
+		_hold("brake", wary or opt.get("brake", false) and via.is_empty()
 				and kicks <= 0 and settle <= 0 and feet.y > opt.get("brake_y", -INF))
 		var in_place: bool = (not opt.has("kick_x")
 				or (feet.x - opt.kick_x) * signf(opt.kick_x - start_x) >= 0)
@@ -338,6 +342,16 @@ func _leg(label: String, to: Vector2, opt := {}) -> bool:
 	return false
 
 
+## True if falling on at this speed meets the jet while it burns.
+func _jet_ahead(jet: FlameJet, feet: Vector2) -> bool:
+	var drop := jet.global_position.y - feet.y
+	if drop < 0.0 or drop > 170.0 or kiwi.velocity.y <= 0.0:
+		return false
+	var period := jet.on_time + jet.off_time
+	var at := fposmod(jet._time + drop / maxf(kiwi.velocity.y, 200.0), period)
+	return at > jet.off_time - 0.25 or at < 0.05
+
+
 func _hold(action: String, down: bool) -> void:
 	if down and not Input.is_action_pressed(action):
 		Input.action_press(action)
@@ -365,7 +379,8 @@ func _full_run() -> void:
 	await _leg("stone 2", Vector2(495, 2180), {jump = 402})
 	await _leg("floor 4", Vector2(420, 2420), {via = [Vector2(545, 2185)]})
 	await _leg("floor 5", Vector2(300, 2650), {via = [Vector2(320, 2425)]})
-	await _leg("nest and feather", Vector2(120, 2650))
+	await _leg("nest", Vector2(120, 2650))
+	await _leg("feather", Vector2(400, 2650))
 	_check(kiwi.has(Kiwi.Ability.BRAKE), "brake unlocked")
 	await _leg("floor 6", Vector2(560, 2880), {via = [Vector2(470, 2655)]})
 	await _leg("brake jump", Vector2(230, 2864), {jump = 411, brake = true})
@@ -657,8 +672,8 @@ func _lower_rooms() -> void:
 			[Vector2(75, 6310), {wait = 50}], [Vector2(175, 6310), {wait = 50}],
 			[Vector2(290, 6310), {jump = 180, wait = 50}], [Vector2(455, 6310), {jump = 380, wait = 50}],
 			[Vector2(525, 6310), {}]])
-		await _room("the plunge", "Plunge", arrive, [
-			[Vector2(180, 7520), {via = [Vector2(590, 6315), Vector2(430, 6562),
+		await _room("the plunge, watching the fire", "Plunge", arrive, [
+			[Vector2(180, 7520), {wary = [world.get_node("Terrain/Plunge/FlameJet")], via = [Vector2(590, 6315), Vector2(430, 6562),
 				Vector2(230, 6802), Vector2(350, 7042), Vector2(150, 7282)]}]])
 
 

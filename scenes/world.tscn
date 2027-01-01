@@ -1,828 +1,833 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world.gd" id="1_lakw3"]
-[ext_resource type="PackedScene" path="res://scenes/block.tscn" id="2_pm21f"]
-[ext_resource type="PackedScene" path="res://scenes/thorns.tscn" id="3_2lf6f"]
-[ext_resource type="PackedScene" path="res://scenes/crumble.tscn" id="4_7iits"]
-[ext_resource type="PackedScene" path="res://scenes/flame_jet.tscn" id="5_oo54l"]
-[ext_resource type="PackedScene" path="res://scenes/wisp.tscn" id="6_kpybi"]
-[ext_resource type="PackedScene" path="res://scenes/cinder.tscn" id="7_ctatt"]
-[ext_resource type="PackedScene" path="res://scenes/wind.tscn" id="8_xgqkh"]
-[ext_resource type="PackedScene" path="res://scenes/door.tscn" id="9_munwf"]
-[ext_resource type="PackedScene" path="res://scenes/plate.tscn" id="10_ts3gi"]
-[ext_resource type="PackedScene" path="res://scenes/weak_floor.tscn" id="11_0nbtd"]
-[ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="12_37qwj"]
-[ext_resource type="PackedScene" path="res://scenes/ability_pickup.tscn" id="13_navra"]
-[ext_resource type="PackedScene" path="res://scenes/marrow.tscn" id="14_luhhm"]
-[ext_resource type="PackedScene" path="res://scenes/whisper.tscn" id="15_fh13f"]
-[ext_resource type="Script" path="res://scripts/dust_tracks.gd" id="16_rup4s"]
-[ext_resource type="PackedScene" path="res://scenes/kiwi.tscn" id="17_4kbfs"]
-[ext_resource type="Script" path="res://scripts/game_camera.gd" id="18_f17e3"]
-[ext_resource type="PackedScene" path="res://art/tutorial/tutorial.tscn" id="90_vista"]
+[ext_resource type="Script" path="res://scripts/world.gd" id="1_2lf6f"]
+[ext_resource type="PackedScene" path="res://scenes/block.tscn" id="2_7iits"]
+[ext_resource type="PackedScene" path="res://scenes/thorns.tscn" id="3_oo54l"]
+[ext_resource type="PackedScene" path="res://scenes/crumble.tscn" id="4_kpybi"]
+[ext_resource type="PackedScene" path="res://scenes/flame_jet.tscn" id="5_ctatt"]
+[ext_resource type="PackedScene" path="res://scenes/wisp.tscn" id="6_xgqkh"]
+[ext_resource type="PackedScene" path="res://scenes/cinder.tscn" id="7_munwf"]
+[ext_resource type="PackedScene" path="res://scenes/wind.tscn" id="8_ts3gi"]
+[ext_resource type="PackedScene" path="res://scenes/door.tscn" id="9_0nbtd"]
+[ext_resource type="PackedScene" path="res://scenes/plate.tscn" id="10_37qwj"]
+[ext_resource type="PackedScene" path="res://scenes/weak_floor.tscn" id="11_navra"]
+[ext_resource type="PackedScene" path="res://art/tutorial/tutorial.tscn" id="12_luhhm"]
+[ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="13_fh13f"]
+[ext_resource type="PackedScene" path="res://scenes/ability_pickup.tscn" id="14_rup4s"]
+[ext_resource type="PackedScene" path="res://scenes/marrow.tscn" id="15_4kbfs"]
+[ext_resource type="PackedScene" path="res://scenes/whisper.tscn" id="16_f17e3"]
+[ext_resource type="Script" path="res://scripts/dust_tracks.gd" id="17_x2olw"]
+[ext_resource type="Script" path="res://scripts/rush.gd" id="18_817gm"]
+[ext_resource type="PackedScene" path="res://scenes/kiwi.tscn" id="19_ggc52"]
+[ext_resource type="Script" path="res://scripts/game_camera.gd" id="20_l8ah6"]
 
-[node name="World" type="Node2D" unique_id=2018054807 node_paths=PackedStringArray("first_landing")]
-script = ExtResource("1_lakw3")
+[node name="World" type="Node2D" unique_id=651787348 node_paths=PackedStringArray("first_landing")]
+script = ExtResource("1_2lf6f")
 first_landing = NodePath("Checkpoints/FirstLanding")
 
-[node name="Sky" type="CanvasLayer" parent="." unique_id=1034522555]
+[node name="Sky" type="CanvasLayer" parent="." unique_id=549470175]
 layer = -10
 
-[node name="Colour" type="ColorRect" parent="Sky" unique_id=1061505871]
+[node name="Colour" type="ColorRect" parent="Sky" unique_id=923240154]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.6627451, 0.7882353, 0.84705883, 1)
 
-[node name="Terrain" type="Node2D" parent="." unique_id=546523293]
+[node name="Terrain" type="Node2D" parent="." unique_id=2124661581]
 
-[node name="Cliff" type="Node2D" parent="Terrain" unique_id=294306497]
+[node name="Cliff" type="Node2D" parent="Terrain" unique_id=1649068672]
 
-[node name="Edge" parent="Terrain/Cliff" unique_id=625905478 instance=ExtResource("2_pm21f")]
+[node name="Edge" parent="Terrain/Cliff" unique_id=1167358322 instance=ExtResource("2_7iits")]
 position = Vector2(-1500, -400)
 size = Vector2(300, 800)
 
-[node name="Block" parent="Terrain/Cliff" unique_id=1341880885 instance=ExtResource("2_pm21f")]
+[node name="Block" parent="Terrain/Cliff" unique_id=1926394335 instance=ExtResource("2_7iits")]
 position = Vector2(-1200, 0)
 size = Vector2(440, 400)
 dusty = true
 
-[node name="Block2" parent="Terrain/Cliff" unique_id=1211302748 instance=ExtResource("2_pm21f")]
+[node name="Block2" parent="Terrain/Cliff" unique_id=34645747 instance=ExtResource("2_7iits")]
 position = Vector2(-1000, -24)
 size = Vector2(60, 24)
 dusty = true
 
-[node name="Block3" parent="Terrain/Cliff" unique_id=1629181592 instance=ExtResource("2_pm21f")]
+[node name="Block3" parent="Terrain/Cliff" unique_id=1159120268 instance=ExtResource("2_7iits")]
 position = Vector2(-760, 32)
 size = Vector2(60, 368)
 dusty = true
 
-[node name="Block4" parent="Terrain/Cliff" unique_id=2042755268 instance=ExtResource("2_pm21f")]
+[node name="Block4" parent="Terrain/Cliff" unique_id=1047635599 instance=ExtResource("2_7iits")]
 position = Vector2(-700, 0)
 size = Vector2(100, 400)
 dusty = true
 
-[node name="Block5" parent="Terrain/Cliff" unique_id=1069451927 instance=ExtResource("2_pm21f")]
+[node name="Block5" parent="Terrain/Cliff" unique_id=1155429024 instance=ExtResource("2_7iits")]
 position = Vector2(-600, -40)
 size = Vector2(160, 440)
 dusty = true
 
-[node name="LeftWall" parent="Terrain/Cliff" unique_id=1787167716 instance=ExtResource("2_pm21f")]
+[node name="LeftWall" parent="Terrain/Cliff" unique_id=938584869 instance=ExtResource("2_7iits")]
 position = Vector2(-440, -80)
 size = Vector2(440, 8800)
 dusty = true
 
-[node name="RightWall" parent="Terrain/Cliff" unique_id=1162855589 instance=ExtResource("2_pm21f")]
+[node name="RightWall" parent="Terrain/Cliff" unique_id=2075596493 instance=ExtResource("2_7iits")]
 position = Vector2(640, -60)
 size = Vector2(460, 8780)
 dusty = true
 
-[node name="Shallows" type="Node2D" parent="Terrain" unique_id=1540330808]
+[node name="Shallows" type="Node2D" parent="Terrain" unique_id=988259789]
 
-[node name="Block" parent="Terrain/Shallows" unique_id=811296631 instance=ExtResource("2_pm21f")]
+[node name="Block" parent="Terrain/Shallows" unique_id=431103660 instance=ExtResource("2_7iits")]
 position = Vector2(0, 1700)
 size = Vector2(470, 24)
 dusty = true
 
-[node name="Block2" parent="Terrain/Shallows" unique_id=503279132 instance=ExtResource("2_pm21f")]
+[node name="Block2" parent="Terrain/Shallows" unique_id=810889392 instance=ExtResource("2_7iits")]
 position = Vector2(560, 1700)
 size = Vector2(80, 24)
 dusty = true
 
-[node name="Block3" parent="Terrain/Shallows" unique_id=1846281146 instance=ExtResource("2_pm21f")]
+[node name="Block3" parent="Terrain/Shallows" unique_id=874072719 instance=ExtResource("2_7iits")]
 position = Vector2(300, 1940)
 size = Vector2(340, 24)
 dusty = true
 
-[node name="Block4" parent="Terrain/Shallows" unique_id=1279190771 instance=ExtResource("2_pm21f")]
+[node name="Block4" parent="Terrain/Shallows" unique_id=1239824288 instance=ExtResource("2_7iits")]
 position = Vector2(0, 2180)
 size = Vector2(300, 74)
 dusty = true
 
-[node name="Block5" parent="Terrain/Shallows" unique_id=1009627349 instance=ExtResource("2_pm21f")]
+[node name="Block5" parent="Terrain/Shallows" unique_id=146025505 instance=ExtResource("2_7iits")]
 position = Vector2(300, 2230)
 size = Vector2(220, 24)
 
-[node name="Block6" parent="Terrain/Shallows" unique_id=162140045 instance=ExtResource("2_pm21f")]
+[node name="Block6" parent="Terrain/Shallows" unique_id=1521951050 instance=ExtResource("2_7iits")]
 position = Vector2(360, 2180)
 size = Vector2(50, 50)
 
-[node name="Block7" parent="Terrain/Shallows" unique_id=1594629680 instance=ExtResource("2_pm21f")]
+[node name="Block7" parent="Terrain/Shallows" unique_id=1518447304 instance=ExtResource("2_7iits")]
 position = Vector2(470, 2180)
 size = Vector2(50, 50)
 
-[node name="Thorns" parent="Terrain/Shallows" unique_id=555164435 instance=ExtResource("3_2lf6f")]
+[node name="Thorns" parent="Terrain/Shallows" unique_id=1203113604 instance=ExtResource("3_oo54l")]
 position = Vector2(300, 2216)
 size = Vector2(60, 14)
 
-[node name="Thorns2" parent="Terrain/Shallows" unique_id=1005462982 instance=ExtResource("3_2lf6f")]
+[node name="Thorns2" parent="Terrain/Shallows" unique_id=1834677481 instance=ExtResource("3_oo54l")]
 position = Vector2(410, 2216)
 size = Vector2(60, 14)
 
-[node name="Block8" parent="Terrain/Shallows" unique_id=1172301417 instance=ExtResource("2_pm21f")]
+[node name="Block8" parent="Terrain/Shallows" unique_id=1756249987 instance=ExtResource("2_7iits")]
 position = Vector2(340, 2420)
 size = Vector2(170, 44)
 
-[node name="Block9" parent="Terrain/Shallows" unique_id=146093270 instance=ExtResource("2_pm21f")]
+[node name="Block9" parent="Terrain/Shallows" unique_id=671970592 instance=ExtResource("2_7iits")]
 position = Vector2(510, 2440)
 size = Vector2(130, 24)
 
-[node name="Thorns3" parent="Terrain/Shallows" unique_id=221821652 instance=ExtResource("3_2lf6f")]
+[node name="Thorns3" parent="Terrain/Shallows" unique_id=1581689845 instance=ExtResource("3_oo54l")]
 position = Vector2(510, 2426)
 size = Vector2(130, 14)
 
-[node name="Brake" type="Node2D" parent="Terrain" unique_id=506246507]
+[node name="Brake" type="Node2D" parent="Terrain" unique_id=1784138685]
 
-[node name="Block" parent="Terrain/Brake" unique_id=1942094837 instance=ExtResource("2_pm21f")]
+[node name="Block" parent="Terrain/Brake" unique_id=687678496 instance=ExtResource("2_7iits")]
 position = Vector2(0, 2650)
 size = Vector2(420, 24)
 dusty = true
 
-[node name="Block2" parent="Terrain/Brake" unique_id=1891493751 instance=ExtResource("2_pm21f")]
+[node name="Block2" parent="Terrain/Brake" unique_id=911052327 instance=ExtResource("2_7iits")]
 position = Vector2(520, 2650)
 size = Vector2(120, 24)
 
-[node name="Block3" parent="Terrain/Brake" unique_id=10603689 instance=ExtResource("2_pm21f")]
+[node name="Block3" parent="Terrain/Brake" unique_id=1585559888 instance=ExtResource("2_7iits")]
 position = Vector2(405, 2880)
 size = Vector2(235, 84)
 dusty = true
 
-[node name="Block4" parent="Terrain/Brake" unique_id=243745299 instance=ExtResource("2_pm21f")]
+[node name="Block4" parent="Terrain/Brake" unique_id=917046439 instance=ExtResource("2_7iits")]
 position = Vector2(270, 2940)
 size = Vector2(135, 24)
 
-[node name="Block5" parent="Terrain/Brake" unique_id=1498375601 instance=ExtResource("2_pm21f")]
+[node name="Block5" parent="Terrain/Brake" unique_id=270928694 instance=ExtResource("2_7iits")]
 position = Vector2(381, 2910)
 size = Vector2(24, 30)
 
-[node name="Block6" parent="Terrain/Brake" unique_id=215520745 instance=ExtResource("2_pm21f")]
+[node name="Block6" parent="Terrain/Brake" unique_id=680502415 instance=ExtResource("2_7iits")]
 position = Vector2(130, 2864)
 size = Vector2(140, 24)
 dusty = true
 
-[node name="Block7" parent="Terrain/Brake" unique_id=902274923 instance=ExtResource("2_pm21f")]
+[node name="Block7" parent="Terrain/Brake" unique_id=1688245434 instance=ExtResource("2_7iits")]
 position = Vector2(246, 2888)
 size = Vector2(24, 76)
 
-[node name="Block8" parent="Terrain/Brake" unique_id=639603198 instance=ExtResource("2_pm21f")]
+[node name="Block8" parent="Terrain/Brake" unique_id=783983426 instance=ExtResource("2_7iits")]
 position = Vector2(0, 3130)
 size = Vector2(250, 24)
 
-[node name="Thorns" parent="Terrain/Brake" unique_id=279260684 instance=ExtResource("3_2lf6f")]
+[node name="Thorns" parent="Terrain/Brake" unique_id=1166211971 instance=ExtResource("3_oo54l")]
 position = Vector2(0, 3116)
 size = Vector2(250, 14)
 
-[node name="Block9" parent="Terrain/Brake" unique_id=1963369021 instance=ExtResource("2_pm21f")]
+[node name="Block9" parent="Terrain/Brake" unique_id=2075006866 instance=ExtResource("2_7iits")]
 position = Vector2(250, 3110)
 size = Vector2(150, 44)
 
-[node name="Block10" parent="Terrain/Brake" unique_id=1827378932 instance=ExtResource("2_pm21f")]
+[node name="Block10" parent="Terrain/Brake" unique_id=1314679347 instance=ExtResource("2_7iits")]
 position = Vector2(490, 3340)
 size = Vector2(150, 74)
 
-[node name="Block11" parent="Terrain/Brake" unique_id=799946423 instance=ExtResource("2_pm21f")]
+[node name="Block11" parent="Terrain/Brake" unique_id=887056300 instance=ExtResource("2_7iits")]
 position = Vector2(295, 3340)
 size = Vector2(70, 50)
 
-[node name="Block12" parent="Terrain/Brake" unique_id=1073191660 instance=ExtResource("2_pm21f")]
+[node name="Block12" parent="Terrain/Brake" unique_id=401830243 instance=ExtResource("2_7iits")]
 position = Vector2(100, 3340)
 size = Vector2(70, 74)
 
-[node name="Block13" parent="Terrain/Brake" unique_id=1911183676 instance=ExtResource("2_pm21f")]
+[node name="Block13" parent="Terrain/Brake" unique_id=1945089009 instance=ExtResource("2_7iits")]
 position = Vector2(170, 3390)
 size = Vector2(320, 24)
 
-[node name="Thorns2" parent="Terrain/Brake" unique_id=1599186562 instance=ExtResource("3_2lf6f")]
+[node name="Thorns2" parent="Terrain/Brake" unique_id=833112383 instance=ExtResource("3_oo54l")]
 position = Vector2(170, 3376)
 size = Vector2(125, 14)
 
-[node name="Thorns3" parent="Terrain/Brake" unique_id=1808709056 instance=ExtResource("3_2lf6f")]
+[node name="Thorns3" parent="Terrain/Brake" unique_id=1356653768 instance=ExtResource("3_oo54l")]
 position = Vector2(365, 3376)
 size = Vector2(125, 14)
 
-[node name="Kick" type="Node2D" parent="Terrain" unique_id=1877265012]
+[node name="Kick" type="Node2D" parent="Terrain" unique_id=1709942652]
 
-[node name="Block" parent="Terrain/Kick" unique_id=1787056819 instance=ExtResource("2_pm21f")]
+[node name="Block" parent="Terrain/Kick" unique_id=1953021754 instance=ExtResource("2_7iits")]
 position = Vector2(0, 3590)
 size = Vector2(290, 74)
 dusty = true
 
-[node name="Block2" parent="Terrain/Kick" unique_id=1266140350 instance=ExtResource("2_pm21f")]
+[node name="Block2" parent="Terrain/Kick" unique_id=639815832 instance=ExtResource("2_7iits")]
 position = Vector2(290, 3640)
 size = Vector2(175, 24)
 
-[node name="Block3" parent="Terrain/Kick" unique_id=378817684 instance=ExtResource("2_pm21f")]
+[node name="Block3" parent="Terrain/Kick" unique_id=1884419286 instance=ExtResource("2_7iits")]
 position = Vector2(290, 3615)
 size = Vector2(24, 25)
 
-[node name="Block4" parent="Terrain/Kick" unique_id=770835954 instance=ExtResource("2_pm21f")]
+[node name="Block4" parent="Terrain/Kick" unique_id=1569469114 instance=ExtResource("2_7iits")]
 position = Vector2(465, 3545)
 size = Vector2(95, 24)
 dusty = true
 
-[node name="Block5" parent="Terrain/Kick" unique_id=694177156 instance=ExtResource("2_pm21f")]
+[node name="Block5" parent="Terrain/Kick" unique_id=1037364675 instance=ExtResource("2_7iits")]
 position = Vector2(465, 3569)
 size = Vector2(24, 95)
 
-[node name="Block6" parent="Terrain/Kick" unique_id=830286913 instance=ExtResource("2_pm21f")]
+[node name="Block6" parent="Terrain/Kick" unique_id=1430130277 instance=ExtResource("2_7iits")]
 position = Vector2(200, 3800)
 size = Vector2(200, 44)
 
-[node name="Block7" parent="Terrain/Kick" unique_id=743866739 instance=ExtResource("2_pm21f")]
+[node name="Block7" parent="Terrain/Kick" unique_id=613918485 instance=ExtResource("2_7iits")]
 position = Vector2(400, 3820)
 size = Vector2(240, 24)
 
-[node name="Thorns" parent="Terrain/Kick" unique_id=954818275 instance=ExtResource("3_2lf6f")]
+[node name="Thorns" parent="Terrain/Kick" unique_id=1158148744 instance=ExtResource("3_oo54l")]
 position = Vector2(400, 3806)
 size = Vector2(240, 14)
 
-[node name="Block8" parent="Terrain/Kick" unique_id=1905557721 instance=ExtResource("2_pm21f")]
+[node name="Block8" parent="Terrain/Kick" unique_id=1816662454 instance=ExtResource("2_7iits")]
 position = Vector2(0, 4040)
 size = Vector2(180, 74)
 dusty = true
 
-[node name="Block9" parent="Terrain/Kick" unique_id=913435171 instance=ExtResource("2_pm21f")]
+[node name="Block9" parent="Terrain/Kick" unique_id=1160475130 instance=ExtResource("2_7iits")]
 position = Vector2(180, 4090)
 size = Vector2(300, 24)
 
-[node name="Thorns2" parent="Terrain/Kick" unique_id=712344598 instance=ExtResource("3_2lf6f")]
+[node name="Thorns2" parent="Terrain/Kick" unique_id=1530609177 instance=ExtResource("3_oo54l")]
 position = Vector2(180, 4076)
 size = Vector2(300, 14)
 
-[node name="Block10" parent="Terrain/Kick" unique_id=1689061199 instance=ExtResource("2_pm21f")]
+[node name="Block10" parent="Terrain/Kick" unique_id=203424063 instance=ExtResource("2_7iits")]
 position = Vector2(480, 4040)
 size = Vector2(60, 74)
 
-[node name="LongFall" type="Node2D" parent="Terrain" unique_id=1988353152]
+[node name="LongFall" type="Node2D" parent="Terrain" unique_id=2082043699]
 
-[node name="Block" parent="Terrain/LongFall" unique_id=767418816 instance=ExtResource("2_pm21f")]
+[node name="Block" parent="Terrain/LongFall" unique_id=1698530161 instance=ExtResource("2_7iits")]
 position = Vector2(0, 4260)
 size = Vector2(440, 24)
 
-[node name="Thorns" parent="Terrain/LongFall" unique_id=1805500628 instance=ExtResource("3_2lf6f")]
+[node name="Thorns" parent="Terrain/LongFall" unique_id=1675121080 instance=ExtResource("3_oo54l")]
 position = Vector2(0, 4246)
 size = Vector2(440, 14)
 
-[node name="Block2" parent="Terrain/LongFall" unique_id=1495825377 instance=ExtResource("2_pm21f")]
+[node name="Block2" parent="Terrain/LongFall" unique_id=889858393 instance=ExtResource("2_7iits")]
 position = Vector2(0, 4480)
 size = Vector2(220, 24)
 
-[node name="Thorns2" parent="Terrain/LongFall" unique_id=1993860110 instance=ExtResource("3_2lf6f")]
+[node name="Thorns2" parent="Terrain/LongFall" unique_id=617320187 instance=ExtResource("3_oo54l")]
 position = Vector2(0, 4466)
 size = Vector2(220, 14)
 
-[node name="Block3" parent="Terrain/LongFall" unique_id=1214627178 instance=ExtResource("2_pm21f")]
+[node name="Block3" parent="Terrain/LongFall" unique_id=399331227 instance=ExtResource("2_7iits")]
 position = Vector2(420, 4480)
 size = Vector2(220, 24)
 
-[node name="Thorns3" parent="Terrain/LongFall" unique_id=1953547939 instance=ExtResource("3_2lf6f")]
+[node name="Thorns3" parent="Terrain/LongFall" unique_id=1016757761 instance=ExtResource("3_oo54l")]
 position = Vector2(420, 4466)
 size = Vector2(220, 14)
 
-[node name="Block4" parent="Terrain/LongFall" unique_id=564742851 instance=ExtResource("2_pm21f")]
+[node name="Block4" parent="Terrain/LongFall" unique_id=1958145975 instance=ExtResource("2_7iits")]
 position = Vector2(0, 4700)
 size = Vector2(400, 24)
 
-[node name="Thorns4" parent="Terrain/LongFall" unique_id=138667713 instance=ExtResource("3_2lf6f")]
+[node name="Thorns4" parent="Terrain/LongFall" unique_id=1453229786 instance=ExtResource("3_oo54l")]
 position = Vector2(0, 4686)
 size = Vector2(400, 14)
 
-[node name="Block5" parent="Terrain/LongFall" unique_id=1084361120 instance=ExtResource("2_pm21f")]
+[node name="Block5" parent="Terrain/LongFall" unique_id=581062079 instance=ExtResource("2_7iits")]
 position = Vector2(560, 4700)
 size = Vector2(80, 24)
 
-[node name="Thorns5" parent="Terrain/LongFall" unique_id=1845839047 instance=ExtResource("3_2lf6f")]
+[node name="Thorns5" parent="Terrain/LongFall" unique_id=818372462 instance=ExtResource("3_oo54l")]
 position = Vector2(560, 4686)
 size = Vector2(80, 14)
 
-[node name="Block6" parent="Terrain/LongFall" unique_id=1583360656 instance=ExtResource("2_pm21f")]
+[node name="Block6" parent="Terrain/LongFall" unique_id=1043032928 instance=ExtResource("2_7iits")]
 position = Vector2(0, 4940)
 size = Vector2(520, 24)
 dusty = true
 
-[node name="Crumbling" type="Node2D" parent="Terrain" unique_id=279830613]
+[node name="Crumbling" type="Node2D" parent="Terrain" unique_id=1955406903]
 
-[node name="Block" parent="Terrain/Crumbling" unique_id=1980512870 instance=ExtResource("2_pm21f")]
+[node name="Block" parent="Terrain/Crumbling" unique_id=932515184 instance=ExtResource("2_7iits")]
 position = Vector2(420, 5170)
 size = Vector2(220, 24)
 dusty = true
 
-[node name="Crumble" parent="Terrain/Crumbling" unique_id=1766239713 instance=ExtResource("4_7iits")]
+[node name="Crumble" parent="Terrain/Crumbling" unique_id=1011113216 instance=ExtResource("4_kpybi")]
 position = Vector2(330, 5170)
 size = Vector2(60, 16)
 
-[node name="Crumble2" parent="Terrain/Crumbling" unique_id=903309044 instance=ExtResource("4_7iits")]
+[node name="Crumble2" parent="Terrain/Crumbling" unique_id=507697983 instance=ExtResource("4_kpybi")]
 position = Vector2(230, 5170)
 size = Vector2(60, 16)
 
-[node name="Crumble3" parent="Terrain/Crumbling" unique_id=1798584775 instance=ExtResource("4_7iits")]
+[node name="Crumble3" parent="Terrain/Crumbling" unique_id=1826322868 instance=ExtResource("4_kpybi")]
 position = Vector2(130, 5170)
 size = Vector2(60, 16)
 
-[node name="Block2" parent="Terrain/Crumbling" unique_id=596720409 instance=ExtResource("2_pm21f")]
+[node name="Block2" parent="Terrain/Crumbling" unique_id=1981320889 instance=ExtResource("2_7iits")]
 position = Vector2(0, 5390)
 size = Vector2(110, 64)
 dusty = true
 
-[node name="Block3" parent="Terrain/Crumbling" unique_id=766306966 instance=ExtResource("2_pm21f")]
+[node name="Block3" parent="Terrain/Crumbling" unique_id=1893628196 instance=ExtResource("2_7iits")]
 position = Vector2(110, 5430)
 size = Vector2(450, 24)
 
-[node name="Thorns" parent="Terrain/Crumbling" unique_id=1811088788 instance=ExtResource("3_2lf6f")]
+[node name="Thorns" parent="Terrain/Crumbling" unique_id=1531759887 instance=ExtResource("3_oo54l")]
 position = Vector2(110, 5416)
 size = Vector2(390, 14)
 
-[node name="Crumble4" parent="Terrain/Crumbling" unique_id=1719599037 instance=ExtResource("4_7iits")]
+[node name="Crumble4" parent="Terrain/Crumbling" unique_id=520477049 instance=ExtResource("4_kpybi")]
 position = Vector2(200, 5390)
 size = Vector2(50, 16)
 
-[node name="Crumble5" parent="Terrain/Crumbling" unique_id=649225140 instance=ExtResource("4_7iits")]
+[node name="Crumble5" parent="Terrain/Crumbling" unique_id=1709843347 instance=ExtResource("4_kpybi")]
 position = Vector2(350, 5390)
 size = Vector2(50, 16)
 
-[node name="Block4" parent="Terrain/Crumbling" unique_id=551386701 instance=ExtResource("2_pm21f")]
+[node name="Block4" parent="Terrain/Crumbling" unique_id=1159142339 instance=ExtResource("2_7iits")]
 position = Vector2(500, 5390)
 size = Vector2(60, 40)
 
-[node name="Flames" type="Node2D" parent="Terrain" unique_id=1650934787]
+[node name="Flames" type="Node2D" parent="Terrain" unique_id=1157432302]
 
-[node name="Block" parent="Terrain/Flames" unique_id=1101753049 instance=ExtResource("2_pm21f")]
+[node name="Block" parent="Terrain/Flames" unique_id=1188806923 instance=ExtResource("2_7iits")]
 position = Vector2(200, 5620)
 size = Vector2(440, 24)
 dusty = true
 
-[node name="FlameJet" parent="Terrain/Flames" unique_id=2060283843 instance=ExtResource("5_oo54l")]
+[node name="FlameJet" parent="Terrain/Flames" unique_id=902859438 instance=ExtResource("5_ctatt")]
 position = Vector2(560, 5480)
 size = Vector2(80, 140)
 on_time = 1.0
 off_time = 0.0
 
-[node name="FlameJet2" parent="Terrain/Flames" unique_id=935447829 instance=ExtResource("5_oo54l")]
+[node name="FlameJet2" parent="Terrain/Flames" unique_id=256492408 instance=ExtResource("5_ctatt")]
 position = Vector2(430, 5510)
 size = Vector2(30, 110)
 offset = 1.0
 
-[node name="FlameJet3" parent="Terrain/Flames" unique_id=90159194 instance=ExtResource("5_oo54l")]
+[node name="FlameJet3" parent="Terrain/Flames" unique_id=287511156 instance=ExtResource("5_ctatt")]
 position = Vector2(300, 5510)
 size = Vector2(30, 110)
 
-[node name="Block2" parent="Terrain/Flames" unique_id=2033410574 instance=ExtResource("2_pm21f")]
+[node name="Block2" parent="Terrain/Flames" unique_id=708300234 instance=ExtResource("2_7iits")]
 position = Vector2(0, 5850)
 size = Vector2(140, 74)
 dusty = true
 
-[node name="Block3" parent="Terrain/Flames" unique_id=545551774 instance=ExtResource("2_pm21f")]
+[node name="Block3" parent="Terrain/Flames" unique_id=1623323706 instance=ExtResource("2_7iits")]
 position = Vector2(140, 5900)
 size = Vector2(80, 24)
 
-[node name="Thorns" parent="Terrain/Flames" unique_id=1521235371 instance=ExtResource("3_2lf6f")]
+[node name="Thorns" parent="Terrain/Flames" unique_id=1609519744 instance=ExtResource("3_oo54l")]
 position = Vector2(140, 5886)
 size = Vector2(80, 14)
 
-[node name="Block4" parent="Terrain/Flames" unique_id=712079667 instance=ExtResource("2_pm21f")]
+[node name="Block4" parent="Terrain/Flames" unique_id=1085732128 instance=ExtResource("2_7iits")]
 position = Vector2(220, 5850)
 size = Vector2(80, 74)
 
-[node name="Block5" parent="Terrain/Flames" unique_id=1169208122 instance=ExtResource("2_pm21f")]
+[node name="Block5" parent="Terrain/Flames" unique_id=1937951791 instance=ExtResource("2_7iits")]
 position = Vector2(300, 5900)
 size = Vector2(80, 24)
 
-[node name="Thorns2" parent="Terrain/Flames" unique_id=789735893 instance=ExtResource("3_2lf6f")]
+[node name="Thorns2" parent="Terrain/Flames" unique_id=649049409 instance=ExtResource("3_oo54l")]
 position = Vector2(300, 5886)
 size = Vector2(80, 14)
 
-[node name="Block6" parent="Terrain/Flames" unique_id=1764657472 instance=ExtResource("2_pm21f")]
+[node name="Block6" parent="Terrain/Flames" unique_id=1219847694 instance=ExtResource("2_7iits")]
 position = Vector2(380, 5850)
 size = Vector2(160, 74)
 
-[node name="FlameJet4" parent="Terrain/Flames" unique_id=232388441 instance=ExtResource("5_oo54l")]
+[node name="FlameJet4" parent="Terrain/Flames" unique_id=1779448025 instance=ExtResource("5_ctatt")]
 position = Vector2(168, 5760)
 size = Vector2(24, 126)
 on_time = 1.0
 off_time = 1.0
 
-[node name="FlameJet5" parent="Terrain/Flames" unique_id=1216568137 instance=ExtResource("5_oo54l")]
+[node name="FlameJet5" parent="Terrain/Flames" unique_id=1829077904 instance=ExtResource("5_ctatt")]
 position = Vector2(328, 5760)
 size = Vector2(24, 126)
 on_time = 1.0
 off_time = 1.0
 offset = 1.0
 
-[node name="Embers" type="Node2D" parent="Terrain" unique_id=730384187]
+[node name="Embers" type="Node2D" parent="Terrain" unique_id=2100288273]
 
-[node name="Block" parent="Terrain/Embers" unique_id=2095172125 instance=ExtResource("2_pm21f")]
+[node name="Block" parent="Terrain/Embers" unique_id=312143668 instance=ExtResource("2_7iits")]
 position = Vector2(560, 6080)
 size = Vector2(80, 74)
 
-[node name="Block2" parent="Terrain/Embers" unique_id=2125617350 instance=ExtResource("2_pm21f")]
+[node name="Block2" parent="Terrain/Embers" unique_id=1033279275 instance=ExtResource("2_7iits")]
 position = Vector2(195, 6130)
 size = Vector2(365, 24)
 
-[node name="Thorns" parent="Terrain/Embers" unique_id=402836099 instance=ExtResource("3_2lf6f")]
+[node name="Thorns" parent="Terrain/Embers" unique_id=1887237139 instance=ExtResource("3_oo54l")]
 position = Vector2(195, 6116)
 size = Vector2(365, 14)
 
-[node name="Block3" parent="Terrain/Embers" unique_id=988174628 instance=ExtResource("2_pm21f")]
+[node name="Block3" parent="Terrain/Embers" unique_id=1292721854 instance=ExtResource("2_7iits")]
 position = Vector2(90, 6080)
 size = Vector2(105, 74)
 
-[node name="Wisp" parent="Terrain/Embers" unique_id=1084716298 instance=ExtResource("6_kpybi")]
+[node name="Wisp" parent="Terrain/Embers" unique_id=1383627483 instance=ExtResource("6_xgqkh")]
 position = Vector2(255, 5980)
 travel = Vector2(0, 100)
 
-[node name="Block4" parent="Terrain/Embers" unique_id=1747166974 instance=ExtResource("2_pm21f")]
+[node name="Block4" parent="Terrain/Embers" unique_id=818420268 instance=ExtResource("2_7iits")]
 position = Vector2(0, 6310)
 size = Vector2(560, 24)
 dusty = true
 
-[node name="Cinder" parent="Terrain/Embers" unique_id=1350876803 instance=ExtResource("7_ctatt")]
+[node name="Cinder" parent="Terrain/Embers" unique_id=466896611 instance=ExtResource("7_munwf")]
 position = Vector2(150, 6218)
 drop = 92.0
 
-[node name="Cinder2" parent="Terrain/Embers" unique_id=673471116 instance=ExtResource("7_ctatt")]
+[node name="Cinder2" parent="Terrain/Embers" unique_id=169359563 instance=ExtResource("7_munwf")]
 position = Vector2(260, 6218)
 drop = 92.0
 
-[node name="Cinder3" parent="Terrain/Embers" unique_id=1011305721 instance=ExtResource("7_ctatt")]
+[node name="Cinder3" parent="Terrain/Embers" unique_id=1434346899 instance=ExtResource("7_munwf")]
 position = Vector2(370, 6218)
 drop = 92.0
 
-[node name="Cinder4" parent="Terrain/Embers" unique_id=10080587 instance=ExtResource("7_ctatt")]
+[node name="Cinder4" parent="Terrain/Embers" unique_id=1091775853 instance=ExtResource("7_munwf")]
 position = Vector2(480, 6218)
 drop = 92.0
 
-[node name="Thorns2" parent="Terrain/Embers" unique_id=1810116983 instance=ExtResource("3_2lf6f")]
+[node name="Thorns2" parent="Terrain/Embers" unique_id=418706065 instance=ExtResource("3_oo54l")]
 position = Vector2(200, 6296)
 size = Vector2(40, 14)
 
-[node name="Thorns3" parent="Terrain/Embers" unique_id=473915181 instance=ExtResource("3_2lf6f")]
+[node name="Thorns3" parent="Terrain/Embers" unique_id=890228884 instance=ExtResource("3_oo54l")]
 position = Vector2(400, 6296)
 size = Vector2(40, 14)
 
-[node name="Plunge" type="Node2D" parent="Terrain" unique_id=1606953664]
+[node name="Plunge" type="Node2D" parent="Terrain" unique_id=798360026]
 
-[node name="Block" parent="Terrain/Plunge" unique_id=921534620 instance=ExtResource("2_pm21f")]
+[node name="Block" parent="Terrain/Plunge" unique_id=1406643992 instance=ExtResource("2_7iits")]
 position = Vector2(0, 6560)
 size = Vector2(380, 24)
 
-[node name="Thorns" parent="Terrain/Plunge" unique_id=730594927 instance=ExtResource("3_2lf6f")]
+[node name="Thorns" parent="Terrain/Plunge" unique_id=596658079 instance=ExtResource("3_oo54l")]
 position = Vector2(0, 6546)
 size = Vector2(380, 14)
 
-[node name="Block2" parent="Terrain/Plunge" unique_id=1171516695 instance=ExtResource("2_pm21f")]
+[node name="Block2" parent="Terrain/Plunge" unique_id=901293619 instance=ExtResource("2_7iits")]
 position = Vector2(560, 6560)
 size = Vector2(80, 24)
 
-[node name="Thorns2" parent="Terrain/Plunge" unique_id=832522217 instance=ExtResource("3_2lf6f")]
+[node name="Thorns2" parent="Terrain/Plunge" unique_id=1119005532 instance=ExtResource("3_oo54l")]
 position = Vector2(560, 6546)
 size = Vector2(80, 14)
 
-[node name="Wisp" parent="Terrain/Plunge" unique_id=702739081 instance=ExtResource("6_kpybi")]
+[node name="Wisp" parent="Terrain/Plunge" unique_id=363565742 instance=ExtResource("6_xgqkh")]
 position = Vector2(160, 6690)
 travel = Vector2(200, 0)
 period = 2.4
 
-[node name="Block3" parent="Terrain/Plunge" unique_id=1177005472 instance=ExtResource("2_pm21f")]
+[node name="Block3" parent="Terrain/Plunge" unique_id=603309875 instance=ExtResource("2_7iits")]
 position = Vector2(0, 6800)
 size = Vector2(110, 24)
 
-[node name="Thorns3" parent="Terrain/Plunge" unique_id=1208428657 instance=ExtResource("3_2lf6f")]
+[node name="Thorns3" parent="Terrain/Plunge" unique_id=77955916 instance=ExtResource("3_oo54l")]
 position = Vector2(0, 6786)
 size = Vector2(110, 14)
 
-[node name="Block4" parent="Terrain/Plunge" unique_id=1406583026 instance=ExtResource("2_pm21f")]
+[node name="Block4" parent="Terrain/Plunge" unique_id=434797647 instance=ExtResource("2_7iits")]
 position = Vector2(300, 6800)
 size = Vector2(340, 24)
 
-[node name="Thorns4" parent="Terrain/Plunge" unique_id=293194395 instance=ExtResource("3_2lf6f")]
+[node name="Thorns4" parent="Terrain/Plunge" unique_id=773100596 instance=ExtResource("3_oo54l")]
 position = Vector2(300, 6786)
 size = Vector2(340, 14)
 
-[node name="Block5" parent="Terrain/Plunge" unique_id=1930056363 instance=ExtResource("2_pm21f")]
+[node name="Block5" parent="Terrain/Plunge" unique_id=1391839331 instance=ExtResource("2_7iits")]
 position = Vector2(0, 7040)
 size = Vector2(290, 24)
 
-[node name="Thorns5" parent="Terrain/Plunge" unique_id=2027467092 instance=ExtResource("3_2lf6f")]
+[node name="Thorns5" parent="Terrain/Plunge" unique_id=1713905301 instance=ExtResource("3_oo54l")]
 position = Vector2(0, 7026)
 size = Vector2(290, 14)
 
-[node name="Block6" parent="Terrain/Plunge" unique_id=1997808956 instance=ExtResource("2_pm21f")]
+[node name="Block6" parent="Terrain/Plunge" unique_id=1518614683 instance=ExtResource("2_7iits")]
 position = Vector2(440, 7040)
 size = Vector2(200, 24)
 
-[node name="Thorns6" parent="Terrain/Plunge" unique_id=1045672168 instance=ExtResource("3_2lf6f")]
+[node name="Thorns6" parent="Terrain/Plunge" unique_id=1780172566 instance=ExtResource("3_oo54l")]
 position = Vector2(440, 7026)
 size = Vector2(200, 14)
 
-[node name="FlameJet" parent="Terrain/Plunge" unique_id=1394327521 instance=ExtResource("5_oo54l")]
+[node name="FlameJet" parent="Terrain/Plunge" unique_id=92131336 instance=ExtResource("5_ctatt")]
 position = Vector2(290, 7044)
 size = Vector2(150, 16)
 on_time = 0.8
 off_time = 1.2
 
-[node name="Wisp2" parent="Terrain/Plunge" unique_id=1602134827 instance=ExtResource("6_kpybi")]
+[node name="Wisp2" parent="Terrain/Plunge" unique_id=1956964798 instance=ExtResource("6_xgqkh")]
 position = Vector2(120, 7180)
 travel = Vector2(200, 0)
 period = 2.4
 
-[node name="Block7" parent="Terrain/Plunge" unique_id=529053315 instance=ExtResource("2_pm21f")]
+[node name="Block7" parent="Terrain/Plunge" unique_id=834386777 instance=ExtResource("2_7iits")]
 position = Vector2(0, 7280)
 size = Vector2(80, 24)
 
-[node name="Thorns7" parent="Terrain/Plunge" unique_id=486819767 instance=ExtResource("3_2lf6f")]
+[node name="Thorns7" parent="Terrain/Plunge" unique_id=1106920683 instance=ExtResource("3_oo54l")]
 position = Vector2(0, 7266)
 size = Vector2(80, 14)
 
-[node name="Block8" parent="Terrain/Plunge" unique_id=1164713388 instance=ExtResource("2_pm21f")]
+[node name="Block8" parent="Terrain/Plunge" unique_id=655857240 instance=ExtResource("2_7iits")]
 position = Vector2(210, 7280)
 size = Vector2(430, 24)
 
-[node name="Thorns8" parent="Terrain/Plunge" unique_id=29798484 instance=ExtResource("3_2lf6f")]
+[node name="Thorns8" parent="Terrain/Plunge" unique_id=61798805 instance=ExtResource("3_oo54l")]
 position = Vector2(210, 7266)
 size = Vector2(430, 14)
 
-[node name="Weight" type="Node2D" parent="Terrain" unique_id=1014843478]
+[node name="Weight" type="Node2D" parent="Terrain" unique_id=2023661804]
 
-[node name="Block" parent="Terrain/Weight" unique_id=1958773223 instance=ExtResource("2_pm21f")]
+[node name="Block" parent="Terrain/Weight" unique_id=1984409180 instance=ExtResource("2_7iits")]
 position = Vector2(0, 7520)
 size = Vector2(560, 24)
 dusty = true
 
-[node name="Block2" parent="Terrain/Weight" unique_id=1148373034 instance=ExtResource("2_pm21f")]
+[node name="Block2" parent="Terrain/Weight" unique_id=1126461476 instance=ExtResource("2_7iits")]
 position = Vector2(400, 7340)
 size = Vector2(30, 180)
 
-[node name="Wind" parent="Terrain/Weight" unique_id=585087596 instance=ExtResource("8_xgqkh")]
+[node name="Wind" parent="Terrain/Weight" unique_id=48264443 instance=ExtResource("8_ts3gi")]
 position = Vector2(300, 7310)
 size = Vector2(100, 210)
 
-[node name="Block3" parent="Terrain/Weight" unique_id=739234777 instance=ExtResource("2_pm21f")]
+[node name="Block3" parent="Terrain/Weight" unique_id=515717107 instance=ExtResource("2_7iits")]
 position = Vector2(360, 7760)
 size = Vector2(280, 74)
 dusty = true
 
-[node name="Block4" parent="Terrain/Weight" unique_id=315097988 instance=ExtResource("2_pm21f")]
+[node name="Block4" parent="Terrain/Weight" unique_id=1277657707 instance=ExtResource("2_7iits")]
 position = Vector2(290, 7810)
 size = Vector2(70, 24)
 
-[node name="Thorns" parent="Terrain/Weight" unique_id=41845063 instance=ExtResource("3_2lf6f")]
+[node name="Thorns" parent="Terrain/Weight" unique_id=78204084 instance=ExtResource("3_oo54l")]
 position = Vector2(290, 7796)
 size = Vector2(70, 14)
 
-[node name="Block5" parent="Terrain/Weight" unique_id=1597856853 instance=ExtResource("2_pm21f")]
+[node name="Block5" parent="Terrain/Weight" unique_id=71738048 instance=ExtResource("2_7iits")]
 position = Vector2(100, 7760)
 size = Vector2(190, 24)
 dusty = true
 
-[node name="Block6" parent="Terrain/Weight" unique_id=1276301404 instance=ExtResource("2_pm21f")]
+[node name="Block6" parent="Terrain/Weight" unique_id=1134955381 instance=ExtResource("2_7iits")]
 position = Vector2(266, 7784)
 size = Vector2(24, 50)
 
-[node name="Block7" parent="Terrain/Weight" unique_id=1336379742 instance=ExtResource("2_pm21f")]
+[node name="Block7" parent="Terrain/Weight" unique_id=1748629849 instance=ExtResource("2_7iits")]
 position = Vector2(100, 7784)
 size = Vector2(24, 456)
 
-[node name="Door" parent="Terrain/Weight" unique_id=974487241 instance=ExtResource("9_munwf")]
+[node name="Door" parent="Terrain/Weight" unique_id=931428156 instance=ExtResource("9_0nbtd")]
 position = Vector2(236, 7544)
 size = Vector2(16, 216)
 
-[node name="Plate" parent="Terrain/Weight" unique_id=502748885 node_paths=PackedStringArray("door") instance=ExtResource("10_ts3gi")]
+[node name="Plate" parent="Terrain/Weight" unique_id=151623357 node_paths=PackedStringArray("door") instance=ExtResource("10_37qwj")]
 position = Vector2(445, 7760)
 door = NodePath("../Door")
 
-[node name="WeakFloor" parent="Terrain/Weight" unique_id=174162719 instance=ExtResource("11_0nbtd")]
+[node name="WeakFloor" parent="Terrain/Weight" unique_id=1230967619 instance=ExtResource("11_navra")]
 position = Vector2(0, 7900)
 size = Vector2(100, 16)
 
-[node name="WeakFloor2" parent="Terrain/Weight" unique_id=1283461288 instance=ExtResource("11_0nbtd")]
+[node name="WeakFloor2" parent="Terrain/Weight" unique_id=12767127 instance=ExtResource("11_navra")]
 position = Vector2(0, 8040)
 size = Vector2(100, 16)
 
-[node name="FlameJet" parent="Terrain/Weight" unique_id=1119486977 instance=ExtResource("5_oo54l")]
+[node name="FlameJet" parent="Terrain/Weight" unique_id=537940111 instance=ExtResource("5_ctatt")]
 position = Vector2(0, 8110)
 size = Vector2(100, 16)
 on_time = 0.8
 off_time = 1.2
 
-[node name="Block8" parent="Terrain/Weight" unique_id=467277698 instance=ExtResource("2_pm21f")]
+[node name="Block8" parent="Terrain/Weight" unique_id=1684810173 instance=ExtResource("2_7iits")]
 position = Vector2(0, 8300)
 size = Vector2(640, 500)
 dusty = true
 
-[node name="Gate" type="Polygon2D" parent="Terrain" unique_id=1347454700]
+[node name="Gate" type="Polygon2D" parent="Terrain" unique_id=82415474]
 position = Vector2(320, 8300)
 color = Color(1, 0.6039216, 0.2901961, 1)
 polygon = PackedVector2Array(-22, 0, -22, -34, 0, -52, 22, -34, 22, 0, 1, 0, 1, -48, -1, -48, -1, 0)
 
-[node name="TutorialVista" parent="." instance=ExtResource("90_vista")]
+[node name="TutorialVista" parent="." unique_id=1904103447 instance=ExtResource("12_luhhm")]
 process_priority = 100
 physics_interpolation_mode = 2
 
-[node name="Checkpoints" type="Node2D" parent="." unique_id=1015766246]
+[node name="Checkpoints" type="Node2D" parent="." unique_id=565731279]
 
-[node name="FirstLanding" parent="Checkpoints" unique_id=398655396 instance=ExtResource("12_37qwj")]
+[node name="FirstLanding" parent="Checkpoints" unique_id=1014431370 instance=ExtResource("13_fh13f")]
 position = Vector2(250, 1700)
 span = Vector2(-250, 220)
 
-[node name="Stones" parent="Checkpoints" unique_id=951883779 instance=ExtResource("12_37qwj")]
+[node name="Stones" parent="Checkpoints" unique_id=1717413045 instance=ExtResource("13_fh13f")]
 position = Vector2(80, 2180)
 span = Vector2(-80, 220)
 
-[node name="BrakeLesson" parent="Checkpoints" unique_id=1351865913 instance=ExtResource("12_37qwj")]
+[node name="BrakeLesson" parent="Checkpoints" unique_id=504375031 instance=ExtResource("13_fh13f")]
 position = Vector2(120, 2650)
 span = Vector2(-120, 300)
 
-[node name="BrakeDrop" parent="Checkpoints" unique_id=1654389105 instance=ExtResource("12_37qwj")]
+[node name="BrakeDrop" parent="Checkpoints" unique_id=199428541 instance=ExtResource("13_fh13f")]
 position = Vector2(200, 2864)
 span = Vector2(-70, 70)
 
-[node name="BrakeJumps" parent="Checkpoints" unique_id=1471194573 instance=ExtResource("12_37qwj")]
+[node name="BrakeJumps" parent="Checkpoints" unique_id=310133113 instance=ExtResource("13_fh13f")]
 position = Vector2(350, 3110)
 span = Vector2(-100, 50)
 
-[node name="KickLesson" parent="Checkpoints" unique_id=896660673 instance=ExtResource("12_37qwj")]
+[node name="KickLesson" parent="Checkpoints" unique_id=31541754 instance=ExtResource("13_fh13f")]
 position = Vector2(50, 3590)
 span = Vector2(-50, 240)
 
-[node name="KickDrop" parent="Checkpoints" unique_id=841643391 instance=ExtResource("12_37qwj")]
+[node name="KickDrop" parent="Checkpoints" unique_id=250339451 instance=ExtResource("13_fh13f")]
 position = Vector2(515, 3545)
 span = Vector2(-50, 45)
 
-[node name="BigGap" parent="Checkpoints" unique_id=1672862212 instance=ExtResource("12_37qwj")]
+[node name="BigGap" parent="Checkpoints" unique_id=314934617 instance=ExtResource("13_fh13f")]
 position = Vector2(60, 4040)
 span = Vector2(-60, 120)
 
-[node name="LongFall" parent="Checkpoints" unique_id=558203014 instance=ExtResource("12_37qwj")]
+[node name="LongFall" parent="Checkpoints" unique_id=622399945 instance=ExtResource("13_fh13f")]
 position = Vector2(510, 4040)
 
-[node name="Crumbling" parent="Checkpoints" unique_id=1112182454 instance=ExtResource("12_37qwj")]
+[node name="Crumbling" parent="Checkpoints" unique_id=618821802 instance=ExtResource("13_fh13f")]
 position = Vector2(320, 4940)
 span = Vector2(-320, 200)
 
-[node name="CrumbleRun" parent="Checkpoints" unique_id=62021702 instance=ExtResource("12_37qwj")]
+[node name="CrumbleRun" parent="Checkpoints" unique_id=5917275 instance=ExtResource("13_fh13f")]
 position = Vector2(600, 5170)
 span = Vector2(-180, 40)
 
-[node name="CrumbleBack" parent="Checkpoints" unique_id=1539693700 instance=ExtResource("12_37qwj")]
+[node name="CrumbleBack" parent="Checkpoints" unique_id=132424013 instance=ExtResource("13_fh13f")]
 position = Vector2(50, 5390)
 span = Vector2(-50, 60)
 
-[node name="FirstFlame" parent="Checkpoints" unique_id=292615213 instance=ExtResource("12_37qwj")]
+[node name="FirstFlame" parent="Checkpoints" unique_id=1853700211 instance=ExtResource("13_fh13f")]
 position = Vector2(530, 5390)
 
-[node name="Vents" parent="Checkpoints" unique_id=840255426 instance=ExtResource("12_37qwj")]
+[node name="Vents" parent="Checkpoints" unique_id=690369364 instance=ExtResource("13_fh13f")]
 position = Vector2(530, 5620)
 span = Vector2(-50, 26)
 
-[node name="Jets" parent="Checkpoints" unique_id=804212584 instance=ExtResource("12_37qwj")]
+[node name="Jets" parent="Checkpoints" unique_id=112800178 instance=ExtResource("13_fh13f")]
 position = Vector2(60, 5850)
 span = Vector2(-60, 80)
 
-[node name="Lighter" parent="Checkpoints" unique_id=981567659 instance=ExtResource("12_37qwj")]
+[node name="Lighter" parent="Checkpoints" unique_id=1987386764 instance=ExtResource("13_fh13f")]
 position = Vector2(605, 6080)
 span = Vector2(-45, 35)
 
-[node name="Cinders" parent="Checkpoints" unique_id=1140296050 instance=ExtResource("12_37qwj")]
+[node name="Cinders" parent="Checkpoints" unique_id=1206566745 instance=ExtResource("13_fh13f")]
 position = Vector2(40, 6310)
 span = Vector2(-40, 60)
 
-[node name="Plunge" parent="Checkpoints" unique_id=2065351511 instance=ExtResource("12_37qwj")]
+[node name="Plunge" parent="Checkpoints" unique_id=67573824 instance=ExtResource("13_fh13f")]
 position = Vector2(525, 6310)
 span = Vector2(-35, 35)
 
-[node name="Updraft" parent="Checkpoints" unique_id=1596469794 instance=ExtResource("12_37qwj")]
+[node name="Updraft" parent="Checkpoints" unique_id=521581585 instance=ExtResource("13_fh13f")]
 position = Vector2(150, 7520)
 span = Vector2(-150, 140)
 
-[node name="Scales" parent="Checkpoints" unique_id=1777222187 instance=ExtResource("12_37qwj")]
+[node name="Scales" parent="Checkpoints" unique_id=1628205257 instance=ExtResource("13_fh13f")]
 position = Vector2(600, 7760)
 span = Vector2(-100, 40)
 
-[node name="Slabs" parent="Checkpoints" unique_id=1915755178 instance=ExtResource("12_37qwj")]
+[node name="Slabs" parent="Checkpoints" unique_id=117182303 instance=ExtResource("13_fh13f")]
 position = Vector2(180, 7760)
 span = Vector2(-80, 50)
 
-[node name="Gate" parent="Checkpoints" unique_id=99277740 instance=ExtResource("12_37qwj")]
+[node name="Gate" parent="Checkpoints" unique_id=1872058706 instance=ExtResource("13_fh13f")]
 position = Vector2(480, 8300)
 span = Vector2(-480, 160)
 
-[node name="Feathers" type="Node2D" parent="." unique_id=969583408]
+[node name="Feathers" type="Node2D" parent="." unique_id=1888902190]
 
-[node name="BrakeFeather" parent="Feathers" unique_id=224598907 instance=ExtResource("13_navra")]
-position = Vector2(230, 2628)
+[node name="BrakeFeather" parent="Feathers" unique_id=632868092 instance=ExtResource("14_rup4s")]
+position = Vector2(395, 2628)
 
-[node name="KickFeather" parent="Feathers" unique_id=221755138 instance=ExtResource("13_navra")]
+[node name="KickFeather" parent="Feathers" unique_id=1630324616 instance=ExtResource("14_rup4s")]
 position = Vector2(190, 3568)
 ability = 1
 
-[node name="LooseWeight" type="Node2D" parent="." unique_id=617446085]
+[node name="LooseWeight" type="Node2D" parent="." unique_id=1318728439]
 
-[node name="Loose" parent="LooseWeight" unique_id=770184133 instance=ExtResource("14_luhhm")]
+[node name="Loose" parent="LooseWeight" unique_id=916908570 instance=ExtResource("15_4kbfs")]
 position = Vector2(150, 4032.9)
 
-[node name="Loose2" parent="LooseWeight" unique_id=2062733774 instance=ExtResource("14_luhhm")]
+[node name="Loose2" parent="LooseWeight" unique_id=515834909 instance=ExtResource("15_4kbfs")]
 position = Vector2(512, 5382.9)
 
-[node name="Loose3" parent="LooseWeight" unique_id=1831927431 instance=ExtResource("14_luhhm")]
+[node name="Loose3" parent="LooseWeight" unique_id=1807632382 instance=ExtResource("15_4kbfs")]
 position = Vector2(315, 5612.9)
 
-[node name="Loose4" parent="LooseWeight" unique_id=1670767098 instance=ExtResource("14_luhhm")]
+[node name="Loose4" parent="LooseWeight" unique_id=182381365 instance=ExtResource("15_4kbfs")]
 position = Vector2(580, 6072.9)
 
-[node name="Loose5" parent="LooseWeight" unique_id=1816962669 instance=ExtResource("14_luhhm")]
+[node name="Loose5" parent="LooseWeight" unique_id=1443397869 instance=ExtResource("15_4kbfs")]
 position = Vector2(575, 7752.9)
 
-[node name="Loose6" parent="LooseWeight" unique_id=739014164 instance=ExtResource("14_luhhm")]
+[node name="Loose6" parent="LooseWeight" unique_id=1229235005 instance=ExtResource("15_4kbfs")]
 position = Vector2(130, 7752.9)
 
-[node name="Loose7" parent="LooseWeight" unique_id=2084492057 instance=ExtResource("14_luhhm")]
+[node name="Loose7" parent="LooseWeight" unique_id=1190386354 instance=ExtResource("15_4kbfs")]
 position = Vector2(215, 7752.9)
 
-[node name="Whispers" type="Node2D" parent="." unique_id=1442138231]
+[node name="Whispers" type="Node2D" parent="." unique_id=2136940003]
 
-[node name="Whisper" parent="Whispers" unique_id=1503798627 instance=ExtResource("15_fh13f")]
+[node name="Whisper" parent="Whispers" unique_id=942327996 instance=ExtResource("16_f17e3")]
 offset_left = -1230.0
 offset_top = -68.0
 offset_right = -970.0
 offset_bottom = -45.0
-text = "A / D to run"
+text = "{move} to run"
+delay = 1.2
 
-[node name="Whisper2" parent="Whispers" unique_id=2018777384 instance=ExtResource("15_fh13f")]
-offset_left = -1010.0
-offset_top = -78.0
-offset_right = -750.0
-offset_bottom = -55.0
-text = "Space to jump. Hold to go higher."
+[node name="Whisper2" parent="Whispers" unique_id=393718715 instance=ExtResource("16_f17e3")]
+offset_left = -1115.0
+offset_top = -100.0
+offset_right = -855.0
+offset_bottom = -77.0
+text = "{jump} to jump. Hold to go higher."
+reach = 130.0
+delay = 0.5
 
-[node name="Whisper3" parent="Whispers" unique_id=1782101198 instance=ExtResource("15_fh13f")]
+[node name="Whisper3" parent="Whispers" unique_id=954103807 instance=ExtResource("16_f17e3")]
 offset_left = -780.0
 offset_top = -108.0
 offset_right = -520.0
 offset_bottom = -85.0
 text = "The kiwi has never flown."
 
-[node name="Whisper4" parent="Whispers" unique_id=117442489 instance=ExtResource("15_fh13f")]
-offset_left = -550.0
-offset_top = -158.0
-offset_right = -290.0
-offset_bottom = -135.0
+[node name="Whisper4" parent="Whispers" unique_id=1416817327 instance=ExtResource("16_f17e3")]
+offset_left = -675.0
+offset_top = -143.0
+offset_right = -415.0
+offset_bottom = -120.0
 text = "Birds cross this gap every morning."
 
-[node name="Whisper5" parent="Whispers" unique_id=158947531 instance=ExtResource("15_fh13f")]
-offset_left = -360.0
-offset_top = -138.0
-offset_right = -100.0
-offset_bottom = -115.0
+[node name="Whisper5" parent="Whispers" unique_id=1456836246 instance=ExtResource("16_f17e3")]
+offset_left = -310.0
+offset_top = -143.0
+offset_right = -50.0
+offset_bottom = -120.0
 text = "Someone below gives out wings, they say."
 reach = 110.0
 
-[node name="Whisper6" parent="Whispers" unique_id=1456751261 instance=ExtResource("15_fh13f")]
+[node name="Whisper6" parent="Whispers" unique_id=443889474 instance=ExtResource("16_f17e3")]
 offset_left = -170.0
 offset_top = -148.0
 offset_right = 90.0
 offset_bottom = -125.0
 text = "Leap."
 reach = 90.0
+delay = 0.9
 
-[node name="Whisper7" parent="Whispers" unique_id=895235660 instance=ExtResource("15_fh13f")]
+[node name="Whisper7" parent="Whispers" unique_id=2113167473 instance=ExtResource("16_f17e3")]
 offset_left = 120.0
 offset_top = 1632.0
 offset_right = 380.0
 offset_bottom = 1655.0
 text = "Further down, then."
 
-[node name="Whisper8" parent="Whispers" unique_id=1105716084 instance=ExtResource("15_fh13f")]
+[node name="Whisper8" parent="Whispers" unique_id=1064218309 instance=ExtResource("16_f17e3")]
 offset_left = -50.0
 offset_top = 2112.0
 offset_right = 210.0
 offset_bottom = 2135.0
-text = "R to go back to the nest"
+text = "{retry} returns to the nest."
 
-[node name="Whisper9" parent="Whispers" unique_id=710757379 instance=ExtResource("15_fh13f")]
-offset_left = 100.0
+[node name="Whisper9" parent="Whispers" unique_id=1091513939 instance=ExtResource("16_f17e3")]
+offset_left = 220.0
 offset_top = 2582.0
-offset_right = 360.0
+offset_right = 480.0
 offset_bottom = 2605.0
 text = "A lost feather."
 
-[node name="Whisper10" parent="Whispers" unique_id=803726683 instance=ExtResource("15_fh13f")]
-offset_left = 200.0
-offset_top = 2602.0
-offset_right = 460.0
-offset_bottom = 2625.0
-text = "Hold Shift in the air to slow a fall."
+[node name="Whisper10" parent="Whispers" unique_id=270745260 instance=ExtResource("16_f17e3")]
+offset_left = 220.0
+offset_top = 2597.0
+offset_right = 480.0
+offset_bottom = 2620.0
+text = "Hold {brake} in the air to slow a fall."
 reach = 170.0
 needs_ability = 0
 
-[node name="Whisper11" parent="Whispers" unique_id=1277275591 instance=ExtResource("15_fh13f")]
+[node name="Whisper11" parent="Whispers" unique_id=1331451902 instance=ExtResource("16_f17e3")]
 offset_left = 430.0
 offset_top = 2812.0
 offset_right = 690.0
 offset_bottom = 2835.0
-text = "Jump, then hold Shift."
+text = "Jump, then hold {brake}."
 needs_ability = 0
 
-[node name="Whisper12" parent="Whispers" unique_id=568929501 instance=ExtResource("15_fh13f")]
+[node name="Whisper12" parent="Whispers" unique_id=778908081 instance=ExtResource("16_f17e3")]
 offset_left = 220.0
 offset_top = 3052.0
 offset_right = 480.0
@@ -830,7 +835,7 @@ offset_bottom = 3075.0
 text = "It is getting warm."
 reach = 100.0
 
-[node name="Whisper13" parent="Whispers" unique_id=1576044746 instance=ExtResource("15_fh13f")]
+[node name="Whisper13" parent="Whispers" unique_id=1762555709 instance=ExtResource("16_f17e3")]
 offset_left = 40.0
 offset_top = 2802.0
 offset_right = 300.0
@@ -839,32 +844,32 @@ text = "Drop first. Then slow."
 reach = 100.0
 needs_ability = 0
 
-[node name="Whisper14" parent="Whispers" unique_id=348871154 instance=ExtResource("15_fh13f")]
+[node name="Whisper14" parent="Whispers" unique_id=1762365364 instance=ExtResource("16_f17e3")]
 offset_left = 60.0
 offset_top = 3522.0
 offset_right = 320.0
 offset_bottom = 3545.0
 text = "Another. Something loosens."
 
-[node name="Whisper15" parent="Whispers" unique_id=527433126 instance=ExtResource("15_fh13f")]
+[node name="Whisper15" parent="Whispers" unique_id=889455923 instance=ExtResource("16_f17e3")]
 offset_left = 120.0
 offset_top = 3542.0
 offset_right = 380.0
 offset_bottom = 3565.0
-text = "Press E in the air. Kick your weight away."
+text = "{kick} in the air. Kick your weight away."
 reach = 190.0
 needs_ability = 1
 
-[node name="Whisper16" parent="Whispers" unique_id=471655838 instance=ExtResource("15_fh13f")]
+[node name="Whisper16" parent="Whispers" unique_id=142931763 instance=ExtResource("16_f17e3")]
 offset_left = 248.0
 offset_top = 3582.0
 offset_right = 508.0
 offset_bottom = 3605.0
-text = "Stand by it. E takes it back."
+text = "Stand by it. {kick} takes it back."
 reach = 60.0
 needs_ability = 1
 
-[node name="Whisper17" parent="Whispers" unique_id=1983881162 instance=ExtResource("15_fh13f")]
+[node name="Whisper17" parent="Whispers" unique_id=1668129562 instance=ExtResource("16_f17e3")]
 offset_left = 385.0
 offset_top = 3472.0
 offset_right = 645.0
@@ -872,7 +877,7 @@ offset_bottom = 3495.0
 text = "Nests remember. They don't mend."
 reach = 90.0
 
-[node name="Whisper18" parent="Whispers" unique_id=881231627 instance=ExtResource("15_fh13f")]
+[node name="Whisper18" parent="Whispers" unique_id=1966500449 instance=ExtResource("16_f17e3")]
 offset_left = -40.0
 offset_top = 3972.0
 offset_right = 220.0
@@ -880,15 +885,15 @@ offset_bottom = 3995.0
 text = "Every piece counts."
 reach = 110.0
 
-[node name="Whisper19" parent="Whispers" unique_id=1155360383 instance=ExtResource("15_fh13f")]
+[node name="Whisper19" parent="Whispers" unique_id=2134833735 instance=ExtResource("16_f17e3")]
 offset_left = 380.0
 offset_top = 3982.0
 offset_right = 640.0
 offset_bottom = 4005.0
-text = "Steer. Hold S to dive."
+text = "Steer. Hold {dive} to dive."
 reach = 80.0
 
-[node name="Whisper20" parent="Whispers" unique_id=774998211 instance=ExtResource("15_fh13f")]
+[node name="Whisper20" parent="Whispers" unique_id=1136065858 instance=ExtResource("16_f17e3")]
 offset_left = 60.0
 offset_top = 7442.0
 offset_right = 320.0
@@ -896,7 +901,7 @@ offset_bottom = 7465.0
 text = "The wind only lifts what weighs little."
 reach = 200.0
 
-[node name="Whisper21" parent="Whispers" unique_id=574614803 instance=ExtResource("15_fh13f")]
+[node name="Whisper21" parent="Whispers" unique_id=1311617647 instance=ExtResource("16_f17e3")]
 offset_left = 400.0
 offset_top = 7692.0
 offset_right = 660.0
@@ -904,15 +909,15 @@ offset_bottom = 7715.0
 text = "The door wants something left behind."
 reach = 130.0
 
-[node name="Whisper22" parent="Whispers" unique_id=1357734204 instance=ExtResource("15_fh13f")]
+[node name="Whisper22" parent="Whispers" unique_id=1765961626 instance=ExtResource("16_f17e3")]
 offset_left = 23.0
 offset_top = 7692.0
 offset_right = 283.0
 offset_bottom = 7715.0
-text = "Whole, you break it. Hold S."
+text = "Whole, you break it. Hold {dive}."
 reach = 90.0
 
-[node name="Whisper23" parent="Whispers" unique_id=2039313164 instance=ExtResource("15_fh13f")]
+[node name="Whisper23" parent="Whispers" unique_id=510621927 instance=ExtResource("16_f17e3")]
 offset_left = 190.0
 offset_top = 8202.0
 offset_right = 450.0
@@ -920,7 +925,7 @@ offset_bottom = 8225.0
 text = "The king's outer gate."
 reach = 200.0
 
-[node name="Whisper24" parent="Whispers" unique_id=640440119 instance=ExtResource("15_fh13f")]
+[node name="Whisper24" parent="Whispers" unique_id=716189476 instance=ExtResource("16_f17e3")]
 offset_left = 190.0
 offset_top = 8224.0
 offset_right = 450.0
@@ -928,7 +933,7 @@ offset_bottom = 8247.0
 text = "It is shut. For now."
 reach = 160.0
 
-[node name="Whisper25" parent="Whispers" unique_id=1034543172 instance=ExtResource("15_fh13f")]
+[node name="Whisper25" parent="Whispers" unique_id=727993942 instance=ExtResource("16_f17e3")]
 offset_left = 190.0
 offset_top = 4872.0
 offset_right = 450.0
@@ -936,7 +941,7 @@ offset_bottom = 4895.0
 text = "The ground is tired here."
 reach = 240.0
 
-[node name="Whisper26" parent="Whispers" unique_id=894309891 instance=ExtResource("15_fh13f")]
+[node name="Whisper26" parent="Whispers" unique_id=1804002071 instance=ExtResource("16_f17e3")]
 offset_left = 410.0
 offset_top = 5102.0
 offset_right = 670.0
@@ -944,7 +949,7 @@ offset_bottom = 5125.0
 text = "Don't stand still."
 reach = 120.0
 
-[node name="Whisper27" parent="Whispers" unique_id=1141059339 instance=ExtResource("15_fh13f")]
+[node name="Whisper27" parent="Whispers" unique_id=806312100 instance=ExtResource("16_f17e3")]
 offset_left = 410.0
 offset_top = 5317.0
 offset_right = 670.0
@@ -952,7 +957,7 @@ offset_bottom = 5340.0
 text = "Fire chokes on weight."
 reach = 110.0
 
-[node name="Whisper28" parent="Whispers" unique_id=1669308157 instance=ExtResource("15_fh13f")]
+[node name="Whisper28" parent="Whispers" unique_id=2117038470 instance=ExtResource("16_f17e3")]
 offset_left = -60.0
 offset_top = 5782.0
 offset_right = 200.0
@@ -960,7 +965,7 @@ offset_bottom = 5805.0
 text = "Patience."
 reach = 100.0
 
-[node name="Whisper29" parent="Whispers" unique_id=517553341 instance=ExtResource("15_fh13f")]
+[node name="Whisper29" parent="Whispers" unique_id=510324828 instance=ExtResource("16_f17e3")]
 offset_left = 410.0
 offset_top = 6002.0
 offset_right = 670.0
@@ -968,7 +973,7 @@ offset_bottom = 6025.0
 text = "The less you are, the slower you fall."
 reach = 110.0
 
-[node name="Whisper30" parent="Whispers" unique_id=1225021219 instance=ExtResource("15_fh13f")]
+[node name="Whisper30" parent="Whispers" unique_id=1068240472 instance=ExtResource("16_f17e3")]
 offset_left = -60.0
 offset_top = 6252.0
 offset_right = 200.0
@@ -976,7 +981,7 @@ offset_bottom = 6275.0
 text = "Look up."
 reach = 90.0
 
-[node name="Whisper31" parent="Whispers" unique_id=1464903542 instance=ExtResource("15_fh13f")]
+[node name="Whisper31" parent="Whispers" unique_id=789046103 instance=ExtResource("16_f17e3")]
 offset_left = 400.0
 offset_top = 6242.0
 offset_right = 660.0
@@ -984,32 +989,39 @@ offset_bottom = 6265.0
 text = "Almost like flying."
 reach = 90.0
 
-[node name="DustTracks" type="Node2D" parent="." unique_id=1996016634]
-script = ExtResource("16_rup4s")
+[node name="DustTracks" type="Node2D" parent="." unique_id=2069515727]
+script = ExtResource("17_x2olw")
 
-[node name="Kiwi" parent="." unique_id=83702741 instance=ExtResource("17_4kbfs")]
+[node name="Rush" type="Node2D" parent="." unique_id=1501694979 node_paths=PackedStringArray("kiwi", "camera")]
+process_priority = 100
+physics_interpolation_mode = 2
+script = ExtResource("18_817gm")
+kiwi = NodePath("../Kiwi")
+camera = NodePath("../Camera")
+
+[node name="Kiwi" parent="." unique_id=1126835496 instance=ExtResource("19_ggc52")]
 position = Vector2(-1150, -7)
 
-[node name="Camera" type="Camera2D" parent="." unique_id=1295242833 node_paths=PackedStringArray("kiwi")]
+[node name="Camera" type="Camera2D" parent="." unique_id=579706773 node_paths=PackedStringArray("kiwi")]
 process_physics_priority = 1
 process_callback = 0
-script = ExtResource("18_f17e3")
+script = ExtResource("20_l8ah6")
 kiwi = NodePath("../Kiwi")
 
-[node name="Mist" type="CanvasLayer" parent="." unique_id=595015644]
+[node name="Mist" type="CanvasLayer" parent="." unique_id=1795545839]
 layer = 5
 
-[node name="Colour" type="ColorRect" parent="Mist" unique_id=222418761]
+[node name="Colour" type="ColorRect" parent="Mist" unique_id=1802123821]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.93, 0.94, 0.95, 0)
 
-[node name="Fade" type="CanvasLayer" parent="." unique_id=1681427584]
+[node name="Fade" type="CanvasLayer" parent="." unique_id=530095732]
 layer = 10
 
-[node name="Colour" type="ColorRect" parent="Fade" unique_id=1435362066]
+[node name="Colour" type="ColorRect" parent="Fade" unique_id=452674998]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

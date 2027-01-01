@@ -2,6 +2,13 @@ class_name World
 extends Node2D
 ## Depth, checkpoints, retries, and what changes once the kiwi has leapt.
 
+## A new nest or ability is worth saving.
+signal progressed
+
+## Raise this when rooms or loose pieces move, so old saves fall back to the
+## pieces placed in the level.
+const LAYOUT := 1
+
 const FADE_OUT := 0.12
 const FADE_IN := 0.18
 const MARROW := preload("res://scenes/marrow.tscn")
@@ -16,6 +23,12 @@ const PICK_UP := Vector2(15, 17)
 @export var mist := Vector4(350, 700, 1050, 1400)
 @export var first_landing: Checkpoint
 
+## Keeps the kiwi waiting, as on the title screen.
+var held := false:
+	set(value):
+		held = value
+		kiwi.set_physics_process(not value)
+		$Whispers.visible = not value
 var has_leapt := false
 var retries := 0
 
@@ -43,6 +56,7 @@ func _ready() -> void:
 	kiwi.reached_for_weight.connect(_on_reached_for_weight)
 	for checkpoint: Checkpoint in $Checkpoints.get_children():
 		checkpoint.reached.connect(_on_checkpoint_reached)
+	kiwi.unlocked.connect(func(_ability: Kiwi.Ability) -> void: progressed.emit())
 	_save_weight()
 	camera.snap()
 
@@ -51,11 +65,11 @@ func _physics_process(_delta: float) -> void:
 	var y := kiwi.global_position.y
 	kiwi.flight = clampf(inverse_lerp(flight_top, flight_bottom, y), 0.0, 1.0)
 	if not has_leapt and y > leap_y:
-		has_leapt = true
+		_leave_cliff()
 		# A retry from here on never replays the leap.
 		_on_checkpoint_reached(first_landing)
 	_mark_piece_in_reach()
-	if Input.is_action_just_pressed("retry"):
+	if not held and Input.is_action_just_pressed("retry"):
 		retry()
 
 
@@ -63,6 +77,11 @@ func _process(_delta: float) -> void:
 	var y := camera.global_position.y
 	_sky.color = DepthPalette.sky(y)
 	_mist.color.a = smoothstep(mist.x, mist.y, y) * (1.0 - smoothstep(mist.z, mist.w, y))
+
+
+func _leave_cliff() -> void:
+	has_leapt = true
+	kiwi.restless = false
 
 
 func retry() -> void:
@@ -77,6 +96,43 @@ func retry() -> void:
 	tween.tween_property(_fade, "color:a", 1.0, FADE_OUT)
 	tween.tween_callback(_return_to_checkpoint)
 	tween.tween_property(_fade, "color:a", 0.0, FADE_IN)
+
+
+## What the last nest remembers, ready for a save file.
+func snapshot() -> Dictionary:
+	var abilities: Array[String] = []
+	for ability in kiwi.abilities:
+		abilities.append(Kiwi.Ability.find_key(ability))
+	return {
+		"layout": LAYOUT,
+		"nest": String($Checkpoints.get_child(_reached).name) if _reached >= 0 else "",
+		"weight": _saved_weight,
+		"pieces": _saved_pieces.map(func(at: Vector2) -> Array: return [at.x, at.y]),
+		"abilities": abilities,
+	}
+
+
+## Puts the kiwi back at a saved nest. Returns false if there is no such nest.
+func restore(data: Dictionary) -> bool:
+	var nest := $Checkpoints.get_node_or_null(NodePath(data.get("nest", "")))
+	if not nest is Checkpoint:
+		return false
+	_leave_cliff()
+	for title: String in Kiwi.Ability:
+		if title in data.abilities:
+			kiwi.abilities[Kiwi.Ability[title]] = true
+	for feather: AbilityPickup in $Feathers.get_children():
+		feather.taken = kiwi.has(feather.ability)
+	_reached = nest.get_index()
+	_spawn = nest.global_position
+	nest.active = true
+	_saved_weight = int(data.weight)
+	if int(data.layout) == LAYOUT:
+		_saved_pieces.clear()
+		for at: Array in data.pieces:
+			_saved_pieces.append(Vector2(at[0], at[1]))
+	_return_to_checkpoint()
+	return true
 
 
 func _return_to_checkpoint() -> void:
@@ -98,6 +154,7 @@ func _on_checkpoint_reached(checkpoint: Checkpoint) -> void:
 	_save_weight()
 	for other: Checkpoint in $Checkpoints.get_children():
 		other.active = other == checkpoint
+	progressed.emit()
 
 
 ## Nests remember what the kiwi carries and where every piece lies. They mend
