@@ -1,13 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/whisper.gd" id="1_u7sqk"]
+[ext_resource type="Theme" path="res://scenes/quill_theme.tres" id="2_quill"]
 
 [node name="Whisper" type="Label" unique_id=942327996]
+texture_filter = 1
 offset_right = 260.0
 offset_bottom = 23.0
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(1, 0.9647059, 0.8784314, 1)
-theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.09, 0.85)
-theme_override_constants/outline_size = 5
+grow_horizontal = 2
+theme = ExtResource("2_quill")
+theme_override_colors/font_color = Color(1, 1, 1, 0)
 horizontal_alignment = 1
 script = ExtResource("1_u7sqk")

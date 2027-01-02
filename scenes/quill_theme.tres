@@ -1,0 +1,11 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://art/fonts/QuillText.fnt" id="1"]
+[ext_resource type="FontFile" path="res://art/fonts/QuillDisplay.fnt" id="2"]
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 11
+Title/base_type = &"Label"
+Title/fonts/font = ExtResource("2")
+Title/font_sizes/font_size = 44

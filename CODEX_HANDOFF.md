@@ -5,7 +5,7 @@ Artwork and animation only. Work on an art branch and change only files inside `
 
 ## In the game now
 
-- `art/kiwi/` and `art/tutorial/` are integrated and unchanged.
+- `art/kiwi/`, `art/tutorial/`, `art/hollow/` and `art/fonts/` are integrated and unchanged.
 - The run loop plays at 1.35 times its drawn speed so the feet match the ground. If you redraw it for
   about 130 px per second, tell Claude to remove this (`RUN_PACE` in `scripts/kiwi_visual.gd`).
 - Left alone on the cliff, the kiwi makes a small practice hop. It borrows the `fall` frames.
@@ -13,14 +13,16 @@ Artwork and animation only. Work on an art branch and change only files inside `
 
 ## Needed, in order
 
+**First: two damaged letters in Quill, in both sizes.** See "Quill fonts" below.
+
 1. **`kick`**: the signature move. One sharp downward kick, readable in about 0.15 seconds.
 2. **`jump`**: rising. It shows the standing pose today.
 3. **`brake`**: wings out, straining. It shows `fall` today.
-4. **Underground scenery**: the largest gap. Everything below the mist is plain shapes.
+4. **Underground scenery**: the Hollow is in. The violet, plum and ember rooms, and every ledge, are still plain.
 5. **Loose weight**: a smooth pale stone, 12 × 14 px. Keep it plain and unexplained.
 6. **Dangers and tools**: thorns, flame jets, wisps, cinders, crumbling ledges, weak floors, door and plate.
 7. **Nests and feathers**: a nest has resting and awake looks.
-8. **Optional**: a `practice` animation for the hop, title lettering, a window icon, menu marker.
+8. **Optional**: a `practice` animation for the hop, a window icon, menu marker.
 
 Items 4 to 8 need a small code hook. Claude adds it once the art exists.
 
@@ -52,6 +54,28 @@ Claude sets these when placing the scene.
   720 x 405 still cover it, and only their middle shows.
 - Near the edge, the camera looks up to 100 px ahead of the kiwi, and the mouse can pan it up to 70 px more.
   The layers still cover the screen.
+
+## Quill fonts
+
+- The lowercase **f** is garbled, and the capital **P** has stray pixels under its stem. In the picture files the
+  two letters run into each other.
+- Your files are unchanged. For Quill Text, the game draws a plain stand-in for both letters in memory
+  (`scripts/quill.gd`), and stops by itself once the files are mended. Quill Display has no stand-in, because no
+  heading uses either letter yet.
+- Please also check the lowercase **x**, which reads a little like a star.
+- Quill Text has one-pixel edges added by the game, because hints must be readable over bright sky.
+- Display is only crisp at 44 px, so every menu heading is that size.
+
+## The Hollow
+
+- It is drawn at the world's own pixel size, so its pixels match the kiwi's. The 480 x 270 view shows the middle,
+  and the other 120 px at each side and 67 px above and below are what parallax moves through.
+- Sideways parallax is Mist 0.03, Lake 0.1, Falls 0.13 and Rim 0.4. The rim moves most, or it would never be seen.
+- Up and down, the view sinks slowly from the ceiling to the lake over the whole region.
+- It appears inside the white mist, and fades to violet between y 2300 and 2800.
+- The moving water, glints and dust are small marks drawn over the paintings. They stop with reduced motion.
+- For the next region, paintings with the same size and layers will fit straight in. If you can, make them taller
+  than 405 px: long falls have very little picture to move through.
 
 ## Feather cursor
 

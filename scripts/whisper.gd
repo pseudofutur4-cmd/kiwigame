@@ -30,3 +30,8 @@ func _process(delta: float) -> void:
 	if _revision != Controls.revision:
 		_revision = Controls.revision
 		text = Controls.fill(_words)
+
+
+## The label itself is transparent, and only takes up room.
+func _draw() -> void:
+	Quill.write(self, text, Rect2(Vector2.ZERO, size))

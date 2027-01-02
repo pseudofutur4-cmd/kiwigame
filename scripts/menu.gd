@@ -10,8 +10,6 @@ signal to_nest
 signal to_title
 signal quit
 
-const INK := Color("fff6e0")
-const FAINT := Color("e6dccb", 0.95)
 const SHADE := Color(0.05, 0.04, 0.08, 0.84)
 
 var has_progress := false
@@ -126,7 +124,7 @@ func _show(page: String, focus := "") -> void:
 	_holder.add_child(_list)
 	match page:
 		"title":
-			_heading("kiwi", 44)
+			_heading("kiwi")
 			if has_progress:
 				_row("continue", carry_on.emit)
 				_row("begin again", _show.bind("confirm"))
@@ -135,19 +133,19 @@ func _show(page: String, focus := "") -> void:
 			_row("settings", _show.bind("settings"))
 			_row("leave", quit.emit)
 		"pause":
-			_heading("a moment's rest", 18)
+			_heading("a moment's rest")
 			_row("go on", resume.emit)
 			_row("back to the nest", to_nest.emit)
 			_row("settings", _show.bind("settings"))
 			_row("leave for the cliff", to_title.emit)
 			_note("Your last nest is remembered.")
 		"confirm":
-			_heading("begin again?", 18)
+			_heading("begin again?")
 			_note("The nest you reached will be forgotten\nonce you land somewhere new.")
 			_row("stay", _show.bind("title", "begin again"))
 			_row("begin again", begin.emit)
 		"settings":
-			_heading("settings", 18)
+			_heading("settings")
 			_choice("screen", "full" if Settings.fullscreen else "window", func() -> void:
 				Settings.fullscreen = not Settings.fullscreen)
 			_choice("pixels", "even" if Settings.even_pixels else "fill the screen", func() -> void:
@@ -159,7 +157,7 @@ func _show(page: String, focus := "") -> void:
 			_row("controls", _show.bind("controls"))
 			_row("back", _back)
 		"controls":
-			_heading("controls", 18)
+			_heading("controls")
 			for action in Controls.ACTIONS:
 				_row(Controls.TITLES[action], _ask.bind(action), Controls.title(action), String(action))
 			_row("as they were", func() -> void:
@@ -221,24 +219,25 @@ func _row(text: String, pressed: Callable, value := "", id := "") -> void:
 	_list.add_child(row)
 
 
-func _heading(text: String, size: int) -> void:
-	var label := _label(text, size, INK)
-	label.custom_minimum_size.y = size * 1.9
+func _heading(text: String) -> void:
+	_words(text, 74).draw.connect(func() -> void:
+		var label: Label = _list.get_child(0)
+		Quill.write_title(label, label.text, Rect2(Vector2.ZERO, label.size)))
 
 
 func _note(text: String) -> void:
-	_label(text, 10, FAINT).custom_minimum_size.y = 34
+	var label := _words(text, 34)
+	label.draw.connect(func() -> void: Quill.write(label, label.text, Rect2(Vector2.ZERO, label.size)))
 
 
-func _label(text: String, size: int, colour: Color) -> Label:
+## Takes up room in the list. Quill does the drawing.
+func _words(text: String, height: float) -> Label:
 	var label := Label.new()
+	label.theme = Quill.THEME
 	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_color", colour)
-	label.add_theme_color_override("font_outline_color", Color(0.05, 0.08, 0.14, 0.75))
-	label.add_theme_constant_override("outline_size", 6)
+	label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	label.add_theme_color_override("font_color", Color.TRANSPARENT)
+	label.custom_minimum_size.y = height
 	_list.add_child(label)
 	return label
 

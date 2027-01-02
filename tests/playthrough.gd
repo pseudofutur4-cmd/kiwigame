@@ -18,7 +18,7 @@ func _ready() -> void:
 	var parts := {
 		"moves": _mechanics, "retries": _leap_retry, "nests": _nests, "dangers": _moves_and_dangers,
 		"run": _full_run, "rooms1": _deep_rooms.bind(1), "rooms2": _deep_rooms.bind(2),
-		"weight": _weight, "sprites": _sprites, "art": _art,
+		"weight": _weight, "sprites": _sprites, "art": _art, "hollow": _hollow,
 		"journey": _journey,
 	}
 	# Parts are independent, so they can run side by side in separate processes.
@@ -159,7 +159,25 @@ func _nests() -> void:
 		if hint.modulate.a > 0.9 and hint.global_position.y > top + 4:
 			shown += 1
 	_check(shown == 1, "fire hint stays on screen after landing (%d lines)" % shown)
-	# The same at every nest, in both directions. 4 px is the label's padding.
+	# The same at every nest, in both directions.
+	var cut := await _cut_off()
+	_check(cut.is_empty(), "the kiwi and every hint fit the view at every nest %s" % [cut])
+	await _place(250, 1700)
+	await _frames(60)
+	var before := world.camera.position.y
+	Input.action_press("dive")
+	await _frames(60)
+	_check(world.camera.position.y + view.y / 2.0 > 1940 + 20, "holding dive on the ground shows the next floor")
+	_release()
+	await _frames(60)
+	_check(absf(world.camera.position.y - before) < 2, "and letting go looks back")
+	await _mouse_pan()
+
+
+## Every hint that does not fit the view from its nest. 4 px is the label's
+## padding.
+func _cut_off() -> Array[String]:
+	var view := world.get_viewport_rect().size / world.camera.zoom
 	var cut: Array[String] = []
 	for nest: Checkpoint in world.get_node("Checkpoints").get_children():
 		await _place(nest.global_position.x, nest.global_position.y)
@@ -176,17 +194,7 @@ func _nests() -> void:
 					Vector2(wide, hint.size.y - 8))
 			if not seen.encloses(words):
 				cut.append("%s: %s" % [nest.name, hint.text])
-	_check(cut.is_empty(), "the kiwi and every hint fit the view at every nest %s" % [cut])
-	await _place(250, 1700)
-	await _frames(60)
-	var before := world.camera.position.y
-	Input.action_press("dive")
-	await _frames(60)
-	_check(world.camera.position.y + view.y / 2.0 > 1940 + 20, "holding dive on the ground shows the next floor")
-	_release()
-	await _frames(60)
-	_check(absf(world.camera.position.y - before) < 2, "and letting go looks back")
-	await _mouse_pan()
+	return cut
 
 
 func _point(at: Vector2) -> void:
@@ -693,6 +701,85 @@ func _art() -> void:
 	await _tap("kick")
 	await _frames(2)
 	_shows(visual, _expected(frames, &"kick"), "kicking")
+
+
+## The cavern must fill the view wherever the camera can go, and the fonts must
+## have every letter the game writes.
+func _hollow() -> void:
+	await _new_world()
+	world.has_leapt = true
+	world.held = true
+	var hollow: Hollow = world.get_node("Hollow")
+	var layers: Array[Sprite2D] = [hollow.get_node("Mist"), hollow.get_node("Lake"), hollow.get_node("Falls"), hollow.get_node("Rim")]
+	var veil: ColorRect = hollow.get_node("Veil")
+	_check(hollow.layer < 0 and hollow.layer > (world.get_node("Sky") as CanvasLayer).layer, "the cavern is behind everything but the sky")
+	_check(not hollow.visible, "and nowhere to be seen on the cliff")
+	var view := Rect2(Vector2.ZERO, world.get_viewport_rect().size)
+	var bare: Array[String] = []
+	var apart := 0.0
+	var last := 1.0
+	var jump := 0.0
+	var camera: Camera2D = world.camera
+	camera.set_physics_process(false)
+	for y in range(500, 3000, 20):
+		for x: float in [200.0, 320.0, 440.0]:
+			camera.position = Vector2(x, y)
+			camera.reset_physics_interpolation()
+			await _frames(2)
+			if not hollow.visible:
+				continue
+			for layer in layers + ([veil] as Array[CanvasItem]):
+				var box: Rect2 = layer.get_global_transform_with_canvas() * (layer.get_rect() if layer is Sprite2D else Rect2(Vector2.ZERO, veil.size))
+				if not box.grow(0.01).encloses(view):
+					bare.append("%s at %s" % [layer.name, camera.position])
+			apart = maxf(apart, layers[1].position.distance_to(layers[2].position))
+		var shut := veil.color.a if hollow.visible else 1.0
+		jump = maxf(jump, absf(shut - last))
+		last = shut
+		if y == 1700:
+			_check(shut == 0.0, "it is clear at the first landing")
+	_check(bare.is_empty(), "no edge of the paintings ever shows %s" % [bare.slice(0, 4)])
+	_check(apart < 9.0, "the falls stay by the lake (%.1f px apart at most)" % apart)
+	_check(jump < 0.1, "it comes and goes gradually (%.2f at most in 20 px)" % jump)
+	_check(last == 1.0 and not hollow.visible, "and is gone in the violet rooms")
+	camera.position = Vector2(320, 1700)
+	await _frames(5)
+	var before := hollow.elapsed
+	await _frames(20)
+	_check(hollow.visible and hollow.elapsed > before, "the water moves")
+	Settings.reduced_motion = true
+	before = hollow.elapsed
+	await _frames(20)
+	_check(hollow.elapsed == before, "reduced motion stills it")
+	Settings.reduced_motion = false
+	camera.set_physics_process(true)
+	world.held = false
+
+	var font: FontFile = Quill.text_font()
+	var size := Vector2i(Quill.TEXT_SIZE, 0)
+	var sheet := font.get_texture_image(0, size, 0)
+	for letter in Quill.STAND_INS:
+		var cell := Rect2i(font.get_glyph_uv_rect(0, size, letter.unicode_at(0)))
+		_check(sheet.get_pixelv(cell.position + Quill.DAMAGE[letter]).a < 0.5, "the letter %s is whole" % letter)
+	var missing := ""
+	for hint: Whisper in world.get_node("Whispers").get_children():
+		for letter in hint.text:
+			if not font.has_char(letter.unicode_at(0)) and not letter in missing:
+				missing += letter
+	_check(missing == "", "Quill has every letter of the story '%s'" % missing)
+	_check(font.fallbacks.size() > 0 and font.fallbacks[0].has_char("é".unicode_at(0)), "other letters have a stand-in font")
+	# Long key names must not push hints off the screen.
+	kiwi.unlock(Kiwi.Ability.BRAKE)
+	kiwi.unlock(Kiwi.Ability.KICK)
+	var long_keys: Array[Key] = [KEY_BACKSPACE, KEY_SCROLLLOCK, KEY_KP_MULTIPLY, KEY_KP_SUBTRACT, KEY_VOLUMEDOWN, KEY_PRINT, KEY_PAGEDOWN]
+	for i in Controls.ACTIONS.size():
+		var event := InputEventKey.new()
+		event.physical_keycode = long_keys[i]
+		Controls.rebind(Controls.ACTIONS[i], event)
+	await _frames(2)
+	var cut := await _cut_off()
+	_check(cut.is_empty(), "hints fit with long key names too %s" % [cut])
+	Controls.restore_defaults()
 
 
 func _shows(visual: KiwiVisual, title: StringName, when: String) -> void:
