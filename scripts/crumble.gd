@@ -3,8 +3,8 @@ class_name Crumble
 extends Block
 ## Ledge that gives way shortly after it is stepped on, then returns.
 
-@export var hold_time := 0.5
-@export var gone_time := 2.0
+@export var hold_time := 0.42
+@export var gone_time := 1.7
 
 var _timer := 0.0
 var _shaking := false

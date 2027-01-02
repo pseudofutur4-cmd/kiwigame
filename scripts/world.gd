@@ -9,8 +9,8 @@ signal progressed
 ## pieces placed in the level.
 const LAYOUT := 1
 
-const FADE_OUT := 0.12
-const FADE_IN := 0.18
+const FADE_OUT := 0.07
+const FADE_IN := 0.13
 const MARROW := preload("res://scenes/marrow.tscn")
 ## The kiwi must stand on a piece or right beside it to take it.
 const PICK_UP := Vector2(15, 17)
@@ -188,8 +188,10 @@ func _add_piece(at: Vector2) -> Marrow:
 	return piece
 
 
-func _on_kicked(at: Vector2) -> void:
-	_add_piece(at).struck.connect(camera.shake.bind(1.5))
+func _on_kicked(at: Vector2, along: Vector2) -> void:
+	var piece := _add_piece(at)
+	piece.throw(-along)
+	piece.struck.connect(camera.shake.bind(1.5))
 
 
 func _mark_piece_in_reach() -> void:
@@ -217,8 +219,8 @@ func _on_reached_for_weight() -> void:
 
 
 func _on_landed(speed: float) -> void:
-	# Only heavy landings, such as after a dive.
-	if speed > 340.0:
+	# Only heavy landings, after a long fall.
+	if speed > 400.0:
 		camera.shake(2.0)
 
 

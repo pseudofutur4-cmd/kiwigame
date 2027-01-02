@@ -9,9 +9,9 @@ const WARNING := 0.4
 	set(value):
 		size = value
 		_refresh()
-@export var on_time := 0.9
+@export var on_time := 0.75
 ## 0 burns without a break.
-@export var off_time := 1.1
+@export var off_time := 0.95
 ## Seconds into the cycle at the start. The cycle begins with the flame off.
 @export var offset := 0.0
 

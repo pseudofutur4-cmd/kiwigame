@@ -364,7 +364,7 @@ off_time = 0.0
 [node name="FlameJet2" parent="Terrain/Flames" unique_id=115784602 instance=ExtResource("5_ctatt")]
 position = Vector2(430, 5510)
 size = Vector2(30, 110)
-offset = 1.0
+offset = 0.85
 
 [node name="FlameJet3" parent="Terrain/Flames" unique_id=142336228 instance=ExtResource("5_ctatt")]
 position = Vector2(300, 5510)
@@ -402,15 +402,15 @@ size = Vector2(160, 74)
 [node name="FlameJet4" parent="Terrain/Flames" unique_id=646156915 instance=ExtResource("5_ctatt")]
 position = Vector2(168, 5760)
 size = Vector2(24, 126)
-on_time = 1.0
-off_time = 1.0
+on_time = 0.85
+off_time = 0.85
 
 [node name="FlameJet5" parent="Terrain/Flames" unique_id=1559873420 instance=ExtResource("5_ctatt")]
 position = Vector2(328, 5760)
 size = Vector2(24, 126)
-on_time = 1.0
-off_time = 1.0
-offset = 1.0
+on_time = 0.85
+off_time = 0.85
+offset = 0.85
 
 [node name="Embers" type="Node2D" parent="Terrain" unique_id=539053640]
 
@@ -484,7 +484,7 @@ size = Vector2(80, 14)
 [node name="Wisp" parent="Terrain/Plunge" unique_id=717296198 instance=ExtResource("6_xgqkh")]
 position = Vector2(160, 6690)
 travel = Vector2(200, 0)
-period = 2.4
+period = 2.0
 
 [node name="Block3" parent="Terrain/Plunge" unique_id=274715936 instance=ExtResource("2_7iits")]
 position = Vector2(0, 6800)
@@ -521,13 +521,13 @@ size = Vector2(200, 14)
 [node name="FlameJet" parent="Terrain/Plunge" unique_id=1961893255 instance=ExtResource("5_ctatt")]
 position = Vector2(290, 7044)
 size = Vector2(150, 16)
-on_time = 0.8
-off_time = 1.2
+on_time = 0.7
+off_time = 1.0
 
 [node name="Wisp2" parent="Terrain/Plunge" unique_id=824204136 instance=ExtResource("6_xgqkh")]
 position = Vector2(120, 7180)
 travel = Vector2(200, 0)
-period = 2.4
+period = 2.0
 
 [node name="Block7" parent="Terrain/Plunge" unique_id=762432006 instance=ExtResource("2_7iits")]
 position = Vector2(0, 7280)
@@ -605,8 +605,8 @@ size = Vector2(100, 16)
 [node name="FlameJet" parent="Terrain/Weight" unique_id=571154271 instance=ExtResource("5_ctatt")]
 position = Vector2(0, 8205)
 size = Vector2(100, 16)
-on_time = 0.8
-off_time = 1.2
+on_time = 0.7
+off_time = 1.0
 
 [node name="Block8" parent="Terrain/Weight" unique_id=131811950 instance=ExtResource("2_7iits")]
 position = Vector2(0, 8300)
@@ -804,7 +804,7 @@ offset_left = 120.0
 offset_top = 1647.0
 offset_right = 380.0
 offset_bottom = 1670.0
-text = "Hold {dive} to look down."
+text = "Hold {look_down} to look down."
 delay = 1.2
 
 [node name="Whisper9" parent="Whispers" unique_id=1272393398 instance=ExtResource("16_f17e3")]
@@ -857,17 +857,26 @@ needs_ability = 0
 
 [node name="Whisper15" parent="Whispers" unique_id=354879645 instance=ExtResource("16_f17e3")]
 offset_left = 60.0
-offset_top = 3522.0
+offset_top = 3518.0
 offset_right = 320.0
-offset_bottom = 3545.0
+offset_bottom = 3541.0
 text = "Another. Something loosens."
 
 [node name="Whisper16" parent="Whispers" unique_id=1353588757 instance=ExtResource("16_f17e3")]
 offset_left = 120.0
-offset_top = 3542.0
+offset_top = 3532.0
 offset_right = 380.0
-offset_bottom = 3565.0
-text = "Kick your weight away. {kick}, in the air."
+offset_bottom = 3555.0
+text = "Kick your weight away. {dash}, in the air."
+reach = 190.0
+needs_ability = 1
+
+[node name="WhisperAim" parent="Whispers" instance=ExtResource("16_f17e3")]
+offset_left = 120.0
+offset_top = 3546.0
+offset_right = 380.0
+offset_bottom = 3569.0
+text = "It throws you toward the {pointer}."
 reach = 190.0
 needs_ability = 1
 
@@ -901,7 +910,7 @@ offset_left = 380.0
 offset_top = 3982.0
 offset_right = 640.0
 offset_bottom = 4005.0
-text = "Steer. Hold {dive} to dive."
+text = "Steer."
 reach = 80.0
 
 [node name="Whisper21" parent="Whispers" unique_id=1184283930 instance=ExtResource("16_f17e3")]
@@ -925,7 +934,7 @@ offset_left = 23.0
 offset_top = 7692.0
 offset_right = 283.0
 offset_bottom = 7715.0
-text = "Whole, you break it. Hold {dive}."
+text = "Whole, you break it."
 reach = 90.0
 
 [node name="Whisper24" parent="Whispers" unique_id=1424893338 instance=ExtResource("16_f17e3")]

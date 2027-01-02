@@ -1,7 +1,7 @@
 @tool
 class_name WeakFloor
 extends Block
-## Breaks under a whole, diving kiwi or a kicked piece of weight.
+## Breaks under a whole kiwi or a kicked piece of weight.
 
 const SHARD_TIME := 0.5
 

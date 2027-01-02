@@ -8,7 +8,7 @@ extends Area2D
 		size = value
 		_refresh()
 ## Upward push is an acceleration. Sideways push is a speed.
-@export var push := Vector2(0, -1500)
+@export var push := Vector2(0, -2160)
 
 var _time := 0.0
 

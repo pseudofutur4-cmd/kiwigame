@@ -6,8 +6,8 @@ Artwork and animation only. Work on an art branch and change only files inside `
 ## In the game now
 
 - `art/kiwi/`, `art/tutorial/`, `art/hollow/` and `art/fonts/` are integrated and unchanged.
-- The run loop plays at 1.35 times its drawn speed so the feet match the ground. If you redraw it for
-  about 130 px per second, tell Claude to remove this (`RUN_PACE` in `scripts/kiwi_visual.gd`).
+- The run loop plays at 1.62 times its drawn speed so the feet match the ground. If you redraw it for
+  about 156 px per second, tell Claude to remove this (`RUN_PACE` in `scripts/kiwi_visual.gd`).
 - Left alone on the cliff, the kiwi makes a small practice hop. It borrows the `fall` frames.
 - The sprite shrinks and pales in code as weight is lost. Draw the kiwi at full weight.
 
@@ -15,7 +15,8 @@ Artwork and animation only. Work on an art branch and change only files inside `
 
 **First: two damaged letters in Quill, in both sizes.** See "Quill fonts" below.
 
-1. **`kick`**: the signature move. One sharp downward kick, readable in about 0.15 seconds.
+1. **`kick`**: the signature move, now an aimed dash. The kiwi kicks a stone away and shoots up to 60 degrees to
+   either side of straight up, never down. Readable in about 0.15 seconds. Draw it going up and to the right.
 2. **`jump`**: rising. It shows the standing pose today.
 3. **`brake`**: wings out, straining. It shows `fall` today.
 4. **Underground scenery**: the Hollow is in. The violet, plum and ember rooms, and every ledge, are still plain.
@@ -25,6 +26,9 @@ Artwork and animation only. Work on an art branch and change only files inside `
 8. **Optional**: a `practice` animation for the hop, a window icon, menu marker.
 
 Items 4 to 8 need a small code hook. Claude adds it once the art exists.
+
+`kick`, `jump` and `brake` are already on your `art/descent-studio` branch. They are not in the game yet, because
+only the Hollow was handed over. `brake` is now called the glide in game.
 
 ## Underground
 

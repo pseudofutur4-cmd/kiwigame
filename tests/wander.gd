@@ -54,8 +54,8 @@ func _wander_from(nest: Checkpoint) -> void:
 			heading = [-1, 1, -1, 1, 0].pick_random()
 		_hold("move_left", heading < 0)
 		_hold("move_right", heading > 0)
-		for action: String in ["jump", "brake", "kick", "dive"]:
-			var odds: float = {"jump": 0.5, "kick": 0.15, "dive": 0.15}.get(action, 0.4)
+		for action: String in ["jump", "brake", "kick", "look_down"]:
+			var odds: float = {"jump": 0.5, "kick": 0.15, "look_down": 0.15}.get(action, 0.4)
 			if randf() < odds:
 				Input.action_press(action)
 			else:
@@ -73,7 +73,7 @@ func _wander_from(nest: Checkpoint) -> void:
 		if kiwi.position.y > 3700 and not kiwi.has(Kiwi.Ability.KICK):
 			_fail("%s: passed the second feather" % nest.name)
 			return
-	for action: String in ["move_left", "move_right", "jump", "brake", "kick", "dive"]:
+	for action: String in ["move_left", "move_right", "jump", "brake", "kick", "look_down"]:
 		Input.action_release(action)
 	# However it ended, one press must put things right.
 	await _frames(60)
@@ -98,5 +98,5 @@ func _hold(action: String, down: bool) -> void:
 func _fail(what: String) -> void:
 	failures += 1
 	print("FAIL  ", what)
-	for action: String in ["move_left", "move_right", "jump", "brake", "kick", "dive"]:
+	for action: String in ["move_left", "move_right", "jump", "brake", "kick", "look_down"]:
 		Input.action_release(action)

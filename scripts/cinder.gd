@@ -7,9 +7,9 @@ enum Step { HANG, SHAKE, DROP, GONE }
 
 @export var drop := 140.0
 @export var trigger_width := 100.0
-@export var shake_time := 0.3
-@export var return_time := 1.5
-@export var fall_gravity := 900.0
+@export var shake_time := 0.27
+@export var return_time := 1.25
+@export var fall_gravity := 1296.0
 
 var _step := Step.HANG
 var _timer := 0.0

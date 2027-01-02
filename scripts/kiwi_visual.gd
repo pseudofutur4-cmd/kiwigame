@@ -24,7 +24,7 @@ const EMPTY_SCALE := Vector2(0.78, 0.88)
 const EMPTY_PALENESS := 0.6
 
 ## The run loop was drawn for a slower step. This matches feet to ground.
-const RUN_PACE := 1.35
+const RUN_PACE := 1.62
 ## Left alone on the cliff, the kiwi practises: a hop with its wings out.
 const PRACTICE_WAIT := 4.5
 const PRACTICE_TIME := 0.5
@@ -49,7 +49,7 @@ func _ready() -> void:
 	# Squash and stretch from the feet, so the kiwi never leaves the floor.
 	position.y = Kiwi.HALF_HEIGHT
 	kiwi.jumped.connect(func() -> void: _squeeze(Vector2(0.75, 1.3)))
-	kiwi.kicked.connect(func(_at: Vector2) -> void: _squeeze(Vector2(0.65, 1.45)))
+	kiwi.kicked.connect(func(_at: Vector2, _along: Vector2) -> void: _squeeze(Vector2(0.65, 1.45)))
 	kiwi.weight_changed.connect(queue_redraw)
 	kiwi.unlocked.connect(func(_ability: Kiwi.Ability) -> void: queue_redraw())
 	kiwi.climbed.connect(func() -> void: _squeeze(Vector2(0.85, 1.15)))

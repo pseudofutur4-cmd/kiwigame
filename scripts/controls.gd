@@ -2,10 +2,10 @@ class_name Controls
 ## Key and button names for hints, and remapping. Hints follow whichever device
 ## was touched last.
 
-const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"dive", &"brake", &"kick", &"retry"]
+const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"brake", &"kick", &"look_down", &"retry"]
 const TITLES: Dictionary[StringName, String] = {
-	&"move_left": "left", &"move_right": "right", &"jump": "jump", &"dive": "dive",
-	&"brake": "slow a fall", &"kick": "kick / take", &"retry": "back to nest",
+	&"move_left": "left", &"move_right": "right", &"jump": "jump", &"look_down": "look down",
+	&"brake": "glide", &"kick": "dash / take", &"retry": "back to nest",
 }
 const BUTTONS: Dictionary[int, String] = {
 	JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
@@ -18,12 +18,16 @@ const BUTTONS: Dictionary[int, String] = {
 const RESERVED: Array[int] = [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_META]
 
 static var using_pad := false
+## Where the mouse is on the screen. Infinite until it first moves.
+static var pointer := Vector2.INF
 ## Goes up whenever a hint might need new wording.
 static var revision := 0
 
 
 ## Call with every input event.
 static func notice(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		pointer = event.position
 	var pad := using_pad
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
 		pad = true
@@ -34,12 +38,27 @@ static func notice(event: InputEvent) -> void:
 		revision += 1
 
 
+## Which way the player is pointing from `node`: at the mouse, or along a stick.
+## Without either, the held direction leans it halfway over.
+static func aim(node: Node2D) -> Vector2:
+	if using_pad:
+		for stick: Vector2 in [
+				Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)),
+				Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))]:
+			if stick.length() > 0.4:
+				return stick
+	elif pointer.is_finite():
+		return pointer - node.get_global_transform_with_canvas().origin
+	return Vector2(signf(Input.get_axis("move_left", "move_right")), -1.0)
+
+
 ## Replaces {jump}, {move} and so on with the names of the player's own keys.
 static func fill(text: String) -> String:
 	if not "{" in text:
 		return text
 	var move := "Stick" if using_pad else "%s / %s" % [title(&"move_left"), title(&"move_right")]
-	text = text.replace("{move}", move)
+	text = text.replace("{move}", move).replace("{pointer}", "stick" if using_pad else "cursor")
+	text = text.replace("{dash}", title(&"kick") if using_pad else title(&"kick") + " or click")
 	for action in ACTIONS:
 		text = text.replace("{%s}" % action, title(action))
 	return text

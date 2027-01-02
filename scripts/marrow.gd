@@ -1,14 +1,15 @@
 class_name Marrow
 extends CharacterBody2D
-## A piece of weight, kicked away or left lying in the level. It falls and stays.
+## A piece of weight, kicked away or left lying in the level. It flies the way
+## it was kicked, falls, and stays.
 ## Solid only from above, so the kiwi can never be trapped by its own weight.
 
 signal struck
 
 const COLOUR := Color("f3e6c8")
-const START_SPEED := 300.0
-const MAX_SPEED := 620.0
-const PULL := 1400.0
+const START_SPEED := 360.0
+const MAX_SPEED := 744.0
+const PULL := 2016.0
 
 ## Shows that the kiwi can take it now.
 var in_reach := false:
@@ -20,18 +21,21 @@ var in_reach := false:
 var _resting := false
 
 
-func _ready() -> void:
-	velocity.y = START_SPEED
+## Call before adding a kicked piece. Loose ones just drop.
+func throw(along: Vector2) -> void:
+	velocity = along * START_SPEED
 
 
 func _physics_process(delta: float) -> void:
 	# Keep falling even at rest, in case the floor below gives way.
 	velocity.y = minf(velocity.y + PULL * delta, MAX_SPEED)
+	if velocity.x != 0.0 and move_and_collide(Vector2(velocity.x * delta, 0.0)):
+		velocity.x = 0.0
 	var hit := move_and_collide(Vector2(0.0, velocity.y * delta))
 	if not hit:
 		_resting = _resting and velocity.y < 60.0
 		return
-	velocity.y = 0.0
+	velocity = Vector2.ZERO
 	var floor_body := hit.get_collider()
 	if floor_body is WeakFloor:
 		floor_body.smash()

@@ -7,7 +7,7 @@ extends Fire
 	set(value):
 		travel = value
 		queue_redraw()
-@export var period := 2.2
+@export var period := 1.9
 ## Starting point in the cycle, from 0 to 1.
 @export var phase := 0.0
 

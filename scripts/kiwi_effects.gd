@@ -26,11 +26,13 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	kiwi.jumped.connect(func() -> void: _dust(4, _feet(), 30.0))
 	kiwi.landed.connect(_on_landed)
-	kiwi.kicked.connect(func(_at: Vector2) -> void: _dust(9, _feet(), 70.0))
+	kiwi.kicked.connect(_on_kicked)
 	kiwi.hurt.connect(_burst)
 
 
 func _process(delta: float) -> void:
+	if kiwi.is_dashing():
+		_add(kiwi.global_position + Vector2(randf_range(-3, 3), randf_range(-3, 3)), Vector2(0, -20), 4.0, 0.22, Color(SPARK, 0.55))
 	if _puffs.is_empty():
 		return
 	for puff in _puffs:
@@ -54,6 +56,13 @@ func _feet() -> Vector2:
 func _on_landed(speed: float) -> void:
 	if speed > 100.0:
 		_dust(int(remap(minf(speed, 450.0), 100.0, 450.0, 3.0, 12.0)), _feet(), speed * 0.18)
+
+
+## Dust bursts out behind a dash.
+func _on_kicked(at: Vector2, along: Vector2) -> void:
+	for i in 10:
+		var motion := -along.rotated(randf_range(-0.7, 0.7)) * randf_range(60.0, 170.0)
+		_add(at - along * 5.0, motion, randf_range(1.5, 3.0), 0.3, DUST)
 
 
 func _dust(count: int, at: Vector2, speed: float) -> void:

@@ -23,14 +23,21 @@ uses plain shapes, there is no sound, and **no person has judged how it feels ye
 
 ## 3. Movement and weight
 
-- Turning around on the ground is quicker (2200 instead of 1100 px/s²).
+Speeds and gravity were raised together on 2 January 2027, so jumps keep their shape but play about 20% faster.
+
+- **Aimed dash.** In the air, E, left click or B kicks a piece of weight away and throws the kiwi toward the
+  cursor. It stays within 60 degrees of straight up, so it never goes down. The piece flies the opposite way.
+  A faint arc and an arrow show where it will go.
+- On a controller the right stick aims, then the left. With no mouse used yet, the held direction does.
+- **Speed is kept.** Steer along a dash and it fades slowly. Jump the moment you land and it carries on.
+  Gliding stretches it further.
+- A kick pressed just before leaving the ground, or during a dash, still counts.
+- **The dive is gone.** Gliding is the only move that changes a fall. S now only looks down while standing.
+- Weak floors break under a whole kiwi with any real drop, since there is no dive.
+- Sharper starts, stops and turns. Retries take 0.2 seconds instead of 0.3.
+- Fire, embers and crumbling ledges keep the new pace too.
 - A tilted stick always gives full speed, so jumps cover the same distance on any device.
-- The left stick can dive.
-- A kick no longer slows a kiwi that is already rising faster.
-- The run animation plays 1.35 times faster to match the ground speed.
-- Streaks of air appear in long falls.
 - A weak floor flashes and shakes if you land without breaking it, and throws shards when it breaks.
-- Jump height, gravity, fall speeds and the cost of weight were left alone.
 
 ## 4. Tutorial and first leap
 
@@ -39,10 +46,16 @@ uses plain shapes, there is no sound, and **no person has judged how it feels ye
 - Key hints wait a moment, so players who already know never see them.
 - Hints moved off the trees and have a darker outline.
 - The camera looks further ahead near the edge, opening onto the valley.
-- The view is 50% closer everywhere. The mouse pans it a little, and holding dive while standing looks down.
+- The view is 50% closer everywhere. The mouse pans it a little, and holding S while standing looks down.
 - The mouse arrow is Codex's feather, which swings round its stem to point away from the kiwi. In menus it is a still pointer.
 - "Leap." appears only if the player hesitates there.
 - Terrain and artwork were not changed.
+
+## 4b. Fonts and the Hollow
+
+- Codex's Quill fonts are used in every menu and hint. Two damaged letters have stand-ins; see the Codex notes.
+- Codex's Hollow fills the first underground rooms. It appears inside the mist and fades to violet by y 2800.
+- No edge or backward step showed in a filmed fall at 1440 x 810 and 1920 x 1080. It costs under 0.2 ms a frame.
 
 ## 5. Level design
 
@@ -55,7 +68,7 @@ uses plain shapes, there is no sound, and **no person has judged how it feels ye
 
 - A loose piece of weight: "Not the kiwi's. It fits anyway."
 - The gate: "He has wings to spare, they say." then "The road ends here, for now."
-- The kick hint reads more naturally.
+- The kick hint says which way it throws you. The two dive hints lost their key.
 - The ruler's decision is untouched.
 
 ## 7. Menus and settings
@@ -83,7 +96,7 @@ All pass on the final code.
 
 | Test | Result |
 | --- | --- |
-| Movement, nests, camera, dangers, rooms, weight, art | 169 checks |
+| Movement, dash, nests, camera, dangers, rooms, weight, art, fonts, the Hollow | 198 checks |
 | Menus, saving, damaged saves, remapping, controller, mouse | 85 checks |
 | Random play from all 22 nests | 14 runs in all, 4 of them on near-final code. None got stuck or left the world |
 | Movement, route and weight at 30, 144 and 240 fps | Pass |
@@ -110,10 +123,10 @@ Share of scripted tries that succeed, as a rough difficulty guide:
 | Room | Wins |
 | --- | --- |
 | Most rooms | 12 of 12 |
-| Weak floors | 6 to 7 of 12 |
-| The plunge | 5 to 7 of 12 |
-| Vents | 5 of 12 |
-| Jets, without waiting | 3 of 12 |
+| Weak floors | 7 to 8 of 12 |
+| The plunge | 4 to 8 of 12 |
+| Vents | 7 of 12 |
+| Jets, without waiting | 2 of 12 |
 
 ## 11. Performance
 
@@ -128,7 +141,7 @@ Measured on this computer at 1920 × 1080.
 
 **High**
 - The game stops at the outer gate. The ruler, the wing quest and the ending are not built.
-- Underground rooms are plain shapes beside a finished cliff. The change in style is abrupt.
+- Below the Hollow, and on every ledge, the underground is still plain shapes.
 
 **Medium**
 - No sound or music.
